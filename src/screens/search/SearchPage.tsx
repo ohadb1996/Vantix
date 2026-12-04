@@ -12,6 +12,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { useRestaurantCategories } from '../../hooks/useRestaurantCategories'
 import { useBusinessLikes } from '../../hooks/useBusinessLikes'
 import { ROUTES } from '../../constants/app'
+import { menuPathForListing } from '../../seo/businessSeo'
 import type { SearchFilterDef } from '../../constants/searchFilterDefs'
 import type { BusinessWithMenu } from '../../services/orderService'
 import {
@@ -193,7 +194,7 @@ export const SearchPage = () => {
   }
 
   const renderBusinessCard = (b: BusinessWithMenu) => {
-    const menuPath = ROUTES.RESTAURANT_MENU(b.businessId)
+    const menuPath = menuPathForListing(b, allBusinesses ?? [])
     const matchedDishes = getMatchedDishesForQuery(b, debouncedSearchQuery)
 
     return (

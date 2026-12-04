@@ -17,6 +17,7 @@ import { useCustomerRestaurantCatalog } from '../../hooks/useCustomerRestaurantC
 import { useAuth } from '../../context/AuthContext'
 import { useAuthSheet } from '../../context/AuthSheetContext'
 import { ROUTES } from '../../constants/app'
+import { menuPathForListing } from '../../seo/businessSeo'
 import { isRegisteredCustomer } from '../../utils/customerTier'
 import {
   FAVORITES_CATEGORY_ID,
@@ -208,7 +209,7 @@ export const RestaurantsPage = () => {
   }
 
   const renderBusinessCard = (b: BusinessWithMenu, matchedTags?: string[]) => {
-    const menuPath = ROUTES.RESTAURANT_MENU(b.businessId)
+    const menuPath = menuPathForListing(b, businesses ?? [])
 
     return (
     <Link
