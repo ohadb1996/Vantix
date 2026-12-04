@@ -5,6 +5,7 @@ import { isBusinessHiddenFromVantix } from './businessFields'
 import type { VantixListing } from '../types/vantixListing'
 import { isBusinessOpenNow, normalizeBusinessHours } from '../utils/businessHours'
 import { resolveMinDeliveryTotal } from '../constants/deliveryPricing'
+import { isPublishedListingRecord } from './listingVisibility'
 
 const db = () => getRealtimeDb()
 
@@ -41,15 +42,23 @@ function listingToBusinessWithMenu(raw: VantixListing): BusinessWithMenu {
   }
 }
 
-/** קריאה מהירה – אינדקס מנורמל לחיפוש ורשימת מסעדות (בלי להוריד את כל Businesses) */
+/** האם לעסק יש כרטיס מפורסם באינדקס (itemsCount > 0). בלי כלל מנוי — רק האינדקס. */
+export async function isPublishedVantixListing(businessId: string): Promise<boolean> {
+  if (!businessId) return false
+  const snap = await get(ref(db(), `VantixListings/${businessId}`))
+  if (!snap.exists()) return false
+  return isPublishedListingRecord(snap.val())
+}
+
+/** קריאה מהירה – אינדקס מנורמל לחיפוש ורשימת מסעדות (בלי להוריד את כל Businesses). צומת חסר = רשימה ריקה. */
 export async function getVantixListings(): Promise<BusinessWithMenu[] | null> {
   const listingsSnap = await get(ref(db(), 'VantixListings'))
-  if (!listingsSnap.exists()) return null
+  if (!listingsSnap.exists()) return []
 
   const val = listingsSnap.val() as Record<string, VantixListing | null>
   const entries = Object.entries(val).filter(
     (entry): entry is [string, VantixListing] =>
-      entry[1] != null && typeof entry[1] === 'object' && (entry[1].itemsCount ?? 0) > 0,
+      isPublishedListingRecord(entry[1]),
   )
 
   // סינון חסומים/מוסתרים – שדות בודדים לכל עסק, למקרה שהאינדקס עוד לא עודכן

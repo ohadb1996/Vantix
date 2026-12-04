@@ -9,6 +9,7 @@ import type { Order, OrderCreate } from '../types/order'
 import type { BusinessMenu } from '../types/menu'
 import type { BusinessHours } from '../types/businessHours'
 import { getBusinessField, isBusinessHiddenFromVantix } from './businessFields'
+import { businessesFromListingsOrFallback } from './listingVisibility'
 import type { BusinessLocationInfo, CourierLocation, TrackedDelivery } from '../types/tracking'
 
 const db = () => getRealtimeDb()
@@ -94,9 +95,10 @@ export async function getBusinessesWithMenus(): Promise<BusinessWithMenu[]> {
   } catch {
     fromIndex = null
   }
-  if (fromIndex && fromIndex.length > 0) return fromIndex
+  // קריאה שהצליחה (גם רשימה ריקה) היא מקור האמת. נפילים לפונקציה רק כשהאינדקס נכשל.
+  if (fromIndex !== null) return businessesFromListingsOrFallback(fromIndex, [])
   try {
-    return await callPublicBusinessesFunction()
+    return businessesFromListingsOrFallback(null, await callPublicBusinessesFunction())
   } catch {
     return []
   }
@@ -107,12 +109,14 @@ export async function getBusinessesWithMenus(): Promise<BusinessWithMenu[]> {
  * תפריט מלא של עסק (קטגוריות + פריטים)
  */
 export async function getBusinessMenu(businessId: string): Promise<BusinessMenu | null> {
-  const [menuSnap, hiddenFromVantix] = await Promise.all([
+  const { isPublishedVantixListing } = await import('./vantixListings')
+  const [menuSnap, hiddenFromVantix, published] = await Promise.all([
     get(ref(db(), `BusinessMenus/${businessId}`)),
     isBusinessHiddenFromVantix(businessId),
+    isPublishedVantixListing(businessId),
   ])
 
-  if (hiddenFromVantix) return null
+  if (hiddenFromVantix || !published) return null
 
   if (!menuSnap.exists()) return null
 
