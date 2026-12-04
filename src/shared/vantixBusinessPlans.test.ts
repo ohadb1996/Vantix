@@ -4,6 +4,7 @@ import {
   VANTIX_BILLING_FREQUENCY_IDS,
   VANTIX_BUSINESS_MAX_MENU_PRODUCTS,
   VANTIX_BUSINESS_PLANS,
+  VANTIX_BUSINESS_PROCESSING_FEE_PCT,
   VANTIX_BUSINESS_PLAN_ORDER,
   SEO_PROMOTION_TEXT,
   VANTIX_BUSINESS_COMPARISON_ROWS,
@@ -13,6 +14,7 @@ import {
   isVantixBillingFrequency,
   isVantixBusinessPlanId,
   menuProductsFeatureText,
+  processingFeeFeatureText,
   monthlyPriceFor,
   savingsFor,
   savingsLabelFor,
@@ -103,20 +105,27 @@ describe('features (draft data)', () => {
     expect(menuProductsFeatureText('vip')).toBe('עד 120 מוצרים בתפריט')
   })
 
+  it('processing fees: Basic 4%, Premium 3%, VIP 2% per transaction', () => {
+    expect(VANTIX_BUSINESS_PROCESSING_FEE_PCT).toEqual({ basic: 4, premium: 3, vip: 2 })
+    expect(processingFeeFeatureText('basic')).toBe('עמלת סליקה 4% לעסקה')
+    expect(processingFeeFeatureText('premium')).toBe('עמלת סליקה 3% לעסקה')
+    expect(processingFeeFeatureText('vip')).toBe('עמלת סליקה 2% לעסקה')
+  })
+
   it('tier content follows the brief', () => {
     expect(featuresFor('basic')).toEqual([
-      'עמלת סליקה מופחתת',
+      'עמלת סליקה 4% לעסקה',
       'עד 40 מוצרים בתפריט',
       'קידום SEO בסיסי לעמוד העסק ב-Vantix',
     ])
     expect(featuresFor('premium')).toContain('עד 70 מוצרים בתפריט')
     expect(featuresFor('vip')).toContain('עד 120 מוצרים בתפריט')
     const premium = featuresFor('premium')
-    expect(premium[0]).toBe('עמלת סליקה נמוכה יותר')
+    expect(premium[0]).toBe('עמלת סליקה 3% לעסקה')
     expect(premium).toContain('התראות פוש בסיסיות ללקוחות הקצה')
     expect(premium).toContain('דוחות מכירות בסיסיים')
     const vip = featuresFor('vip')
-    expect(vip[0]).toBe('העמלה הנמוכה ביותר על סליקה')
+    expect(vip[0]).toBe('עמלת סליקה 2% לעסקה')
     expect(vip).toEqual(
       expect.arrayContaining(['דוחות מלאים', 'מיקום מועדף בחיפוש', 'תמיכה בריבוי סניפים', 'גישה לרשימת המועדפים של הלקוחות']),
     )
@@ -145,6 +154,15 @@ describe('comparison table', () => {
   it('SEO row: basic vs extended', () => {
     const seo = VANTIX_BUSINESS_COMPARISON_ROWS.find((r) => r.id === 'seo')!
     expect(seo.cells).toEqual({ basic: 'בסיסי', premium: 'מורחב', vip: 'מורחב' })
+  })
+
+  it('fee row uses the decided percentages', () => {
+    const fee = VANTIX_BUSINESS_COMPARISON_ROWS.find((r) => r.id === 'fee')!
+    expect(fee.cells).toEqual({
+      basic: 'עמלת סליקה 4% לעסקה',
+      premium: 'עמלת סליקה 3% לעסקה',
+      vip: 'עמלת סליקה 2% לעסקה',
+    })
   })
 
   it('products row uses the decided limits', () => {

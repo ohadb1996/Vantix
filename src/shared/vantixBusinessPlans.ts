@@ -11,9 +11,9 @@
  *   בעסקה אחת (`billingAmountFor`).
  * - הנחות: שנתי 20%, דו־שנתי 25%.
  *
- * מה עדיין טיוטה — מסומן TODO(Ohad): ניסוח היתרונות ואחוזי עמלת הסליקה
- * (מוצגים בניסוח יחסי: "מופחתת" / "נמוכה יותר" / "הנמוכה ביותר", בלי מספר).
  * מגבלות המוצרים הוחלטו: Basic 40, Premium 70, VIP 120.
+ * עמלת הסליקה לעסקה הוחלטה: Basic 4%, Premium 3%, VIP 2%.
+ * מה שעדיין טיוטה מסומן TODO(Ohad): ניסוח חלק מהיתרונות, מדיניות שדרוג/ביטול.
  */
 
 export type VantixBusinessPlanId = 'basic' | 'premium' | 'vip'
@@ -52,6 +52,16 @@ export const VANTIX_BUSINESS_MAX_MENU_PRODUCTS: Record<VantixBusinessPlanId, num
   basic: 40,
   premium: 70,
   vip: 120,
+}
+
+/**
+ * עמלת הסליקה של Vantix לעסקה (אחוז). הניסוח "עמלת סליקה X% לעסקה" נבנה מכאן
+ * בלבד (`processingFeeFeatureText`), גם בכרטיסים וגם בטבלת ההשוואה.
+ */
+export const VANTIX_BUSINESS_PROCESSING_FEE_PCT: Record<VantixBusinessPlanId, number> = {
+  basic: 4,
+  premium: 3,
+  vip: 2,
 }
 
 export interface VantixBusinessPlan {
@@ -118,6 +128,11 @@ export function discountBadgeFor(frequency: VantixBillingFrequency): string | nu
 // תוכן המסלולים (טיוטה — Ohad יעדכן). נתונים בלבד, בלי לוגיקה בתצוגה.
 // ---------------------------------------------------------------------------
 
+/** "עמלת סליקה X% לעסקה" — מ-`VANTIX_BUSINESS_PROCESSING_FEE_PCT` בלבד. */
+export function processingFeeFeatureText(planId: VantixBusinessPlanId): string {
+  return `עמלת סליקה ${VANTIX_BUSINESS_PROCESSING_FEE_PCT[planId]}% לעסקה`
+}
+
 /** "עד X מוצרים בתפריט" רק כשנבחר מספר; אחרת ניסוח יחסי. */
 export function menuProductsFeatureText(planId: VantixBusinessPlanId): string {
   const max = VANTIX_BUSINESS_MAX_MENU_PRODUCTS[planId]
@@ -149,10 +164,10 @@ export const SEO_PROMOTION_TEXT: Record<VantixBusinessPlanId, string> = {
 export function featuresFor(planId: VantixBusinessPlanId): string[] {
   switch (planId) {
     case 'basic':
-      return ['עמלת סליקה מופחתת', menuProductsFeatureText('basic'), SEO_PROMOTION_TEXT.basic]
+      return [processingFeeFeatureText('basic'), menuProductsFeatureText('basic'), SEO_PROMOTION_TEXT.basic]
     case 'premium':
       return [
-        'עמלת סליקה נמוכה יותר',
+        processingFeeFeatureText('premium'),
         menuProductsFeatureText('premium'),
         SEO_PROMOTION_TEXT.premium,
         'התראות פוש בסיסיות ללקוחות הקצה',
@@ -160,7 +175,7 @@ export function featuresFor(planId: VantixBusinessPlanId): string[] {
       ]
     case 'vip':
       return [
-        'העמלה הנמוכה ביותר על סליקה',
+        processingFeeFeatureText('vip'),
         menuProductsFeatureText('vip'),
         SEO_PROMOTION_TEXT.vip,
         'דוחות מלאים',
@@ -188,7 +203,11 @@ export const VANTIX_BUSINESS_COMPARISON_ROWS: PlanComparisonRow[] = [
   {
     id: 'fee',
     label: 'עמלת סליקה',
-    cells: { basic: 'מופחתת', premium: 'נמוכה יותר', vip: 'הנמוכה ביותר' },
+    cells: {
+      basic: processingFeeFeatureText('basic'),
+      premium: processingFeeFeatureText('premium'),
+      vip: processingFeeFeatureText('vip'),
+    },
   },
   {
     id: 'products',
