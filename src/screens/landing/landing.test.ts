@@ -57,6 +57,12 @@ describe('landing SEO content', () => {
     expect(html + head).not.toMatch(/AIza|apiKey|wa\.me/)
   })
 
+  it('uses theme tokens so the prerendered page can follow html.dark', () => {
+    expect(html).toContain('bg-vantix-surface')
+    expect(html).toContain('text-vantix-fg')
+    expect(html).not.toMatch(/class="vx-landing[^"]*bg-white/)
+  })
+
   it('includes a prominent payment-methods section with crypto in the prerendered HTML', () => {
     expect(html).toContain(PAYMENTS_TITLE)
     expect(html).toContain(PAYMENTS_LEAD)

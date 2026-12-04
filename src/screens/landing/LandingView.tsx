@@ -45,9 +45,9 @@ const HOW_ICONS = [Search, ShoppingBag, MapPin] as const
 const BENEFIT_ICONS = [UtensilsCrossed, Coins, Wallet, Bell, Leaf, Store] as const
 
 const btnPrimary =
-  'inline-flex min-h-[52px] items-center justify-center rounded-full bg-orange-500 px-8 py-3 text-base font-bold text-white shadow-lg shadow-orange-500/30 transition hover:bg-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 active:scale-[0.98]'
+  'vantix-btn-primary inline-flex min-h-[52px] items-center justify-center px-8 py-3 text-base font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vantix-cyan'
 const btnSecondary =
-  'inline-flex min-h-[52px] items-center justify-center rounded-full border-2 border-cyan-500 bg-white px-8 py-3 text-base font-bold text-cyan-700 transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 active:scale-[0.98]'
+  'inline-flex min-h-[52px] items-center justify-center rounded-full border-2 border-cyan-500 bg-vantix-surface-raised px-8 py-3 text-base font-bold text-cyan-700 transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 active:scale-[0.98] dark:border-vantix-cyan dark:bg-vantix-surface-raised dark:text-vantix-cyan dark:hover:bg-vantix-cyan/10 dark:focus-visible:outline-vantix-cyan'
 
 function PlayGlyph() {
   return (
@@ -81,19 +81,19 @@ function StoreBadge({
     <>
       {kind === 'play' ? <PlayGlyph /> : <PhoneGlyph />}
       <span className="flex flex-col text-right leading-tight">
-        <span className="text-[11px] font-medium text-white/80">{small}</span>
+        <span className="text-[11px] font-medium text-white/80 dark:text-vantix-fg-muted">{small}</span>
         <span className="text-base font-bold">{name}</span>
       </span>
       {!live && (
-        <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-bold text-white">בקרוב</span>
+        <span className="rounded-full bg-vantix-cyan px-2 py-0.5 text-[11px] font-bold text-white dark:text-black">בקרוב</span>
       )}
     </>
   )
   const cls =
-    'inline-flex min-h-[56px] items-center gap-3 rounded-2xl bg-slate-900 px-5 py-2 text-white'
+    'inline-flex min-h-[56px] items-center gap-3 rounded-2xl border border-transparent bg-brand-midnight px-5 py-2 text-white dark:border-vantix-line/25 dark:bg-vantix-surface-raised dark:text-vantix-fg'
   if (live) {
     return (
-      <a href={href} className={`${cls} transition hover:bg-slate-700`} rel="noopener">
+      <a href={href} className={`${cls} transition hover:bg-black dark:hover:bg-vantix-surface-muted`} rel="noopener">
         {inner}
       </a>
     )
@@ -119,7 +119,7 @@ export function LandingView({
   const Link = LinkComponent
   return (
     <div
-      className="vx-landing h-full overflow-y-auto overflow-x-hidden bg-white text-slate-900"
+      className="vx-landing h-full overflow-y-auto overflow-x-hidden bg-vantix-surface text-vantix-fg"
       dir="rtl"
       lang="he"
     >
@@ -127,24 +127,24 @@ export function LandingView({
 
       <main>
         {/* Hero */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-orange-50 via-white to-white">
+        <section className="relative overflow-hidden bg-gradient-to-b from-vantix-orange/10 via-vantix-surface to-vantix-surface dark:from-vantix-cyan/10">
           <div
-            className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-[120%] rounded-full bg-cyan-300/25 blur-3xl"
+            className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-[120%] rounded-full bg-brand-sky/25 blur-3xl dark:bg-vantix-cyan/20"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -top-16 right-0 h-72 w-72 translate-x-1/4 rounded-full bg-orange-300/30 blur-3xl"
+            className="pointer-events-none absolute -top-16 right-0 h-72 w-72 translate-x-1/4 rounded-full bg-vantix-orange/30 blur-3xl"
             aria-hidden="true"
           />
           <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-14 pt-8 sm:px-8 sm:pb-20 sm:pt-12 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="text-center lg:text-right">
-              <p className="mb-3 inline-block rounded-full bg-orange-100 px-4 py-1 text-sm font-semibold text-orange-700">
+              <p className="mb-3 inline-block rounded-full bg-orange-100 px-4 py-1 text-sm font-semibold text-orange-700 dark:bg-vantix-cyan/15 dark:text-vantix-cyan">
                 אפליקציית משלוחים · Vantix
               </p>
-              <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-5xl sm:leading-[1.15]">
+              <h1 className="text-3xl font-extrabold leading-tight text-vantix-fg sm:text-5xl sm:leading-[1.15]">
                 {LANDING_H1}
               </h1>
-              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-700 sm:text-lg lg:mx-0">
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-vantix-fg-muted sm:text-lg lg:mx-0">
                 {LANDING_LEAD}
               </p>
 
@@ -156,7 +156,7 @@ export function LandingView({
                   {CTA_REGISTERED_LABEL}
                 </Link>
               </div>
-              <p className="mx-auto mt-4 max-w-xl text-sm text-slate-600 lg:mx-0">{LANDING_GUEST_NOTE}</p>
+              <p className="mx-auto mt-4 max-w-xl text-sm text-vantix-fg-muted lg:mx-0">{LANDING_GUEST_NOTE}</p>
 
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
                 <StoreBadge kind="play" live={STORES_LIVE.play} href={PLAY_STORE_URL} />
@@ -165,7 +165,7 @@ export function LandingView({
             </div>
 
             <div className="mx-auto w-full max-w-sm">
-              <div className="rounded-[2rem] border border-orange-100 bg-white p-6 shadow-xl shadow-orange-200/40">
+              <div className="rounded-[2rem] border border-vantix-cyan/20 bg-vantix-surface-raised p-6 shadow-xl shadow-vantix-orange/20 dark:shadow-vantix">
                 <img
                   src={LANDING_LOGO_PATH}
                   alt="לוגו Vantix – משלוחי אוכל"
@@ -173,17 +173,17 @@ export function LandingView({
                   height={433}
                   className="mx-auto w-full max-w-[18rem]"
                 />
-                <ul className="mt-4 space-y-2 text-sm font-medium text-slate-700">
-                  <li className="flex items-center gap-2 rounded-xl bg-orange-50 px-3 py-2">
-                    <Search className="h-4 w-4 shrink-0 text-orange-600" aria-hidden="true" />
+                <ul className="mt-4 space-y-2 text-sm font-medium text-vantix-fg">
+                  <li className="flex items-center gap-2 rounded-xl bg-orange-50 px-3 py-2 dark:bg-vantix-orange/15">
+                    <Search className="h-4 w-4 shrink-0 text-orange-600 dark:text-vantix-orange" aria-hidden="true" />
                     תפריטים ומחירים גלויים לפני ההזמנה
                   </li>
-                  <li className="flex items-center gap-2 rounded-xl bg-cyan-50 px-3 py-2">
-                    <MapPin className="h-4 w-4 shrink-0 text-cyan-700" aria-hidden="true" />
+                  <li className="flex items-center gap-2 rounded-xl bg-cyan-50 px-3 py-2 dark:bg-vantix-cyan/15">
+                    <MapPin className="h-4 w-4 shrink-0 text-cyan-700 dark:text-vantix-cyan" aria-hidden="true" />
                     מעקב אחרי השליח על המפה
                   </li>
-                  <li className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2">
-                    <Coins className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                  <li className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 dark:bg-emerald-500/15">
+                    <Coins className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
                     קאשבק לארנק בעסקים שמציעים
                   </li>
                 </ul>
@@ -197,22 +197,22 @@ export function LandingView({
           <h2 id="how-title" className="text-center text-2xl font-extrabold sm:text-4xl">
             הזמנת אוכל במשלוח ב-3 צעדים
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">
+          <p className="mx-auto mt-3 max-w-2xl text-center text-vantix-fg-muted">
             כך עובדת אפליקציית המשלוחים של Vantix, מהבחירה במסעדה ועד הדלת.
           </p>
           <ol className="mt-10 grid gap-5 md:grid-cols-3">
             {HOW_IT_WORKS.map((step, i) => {
               const Icon = HOW_ICONS[i]
               return (
-                <li key={step.title} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <li key={step.title} className="rounded-3xl border border-vantix-line/15 bg-vantix-surface-raised p-6 shadow-sm">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500 text-lg font-extrabold text-white">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-vantix-cyan text-lg font-extrabold text-white dark:text-black">
                       {i + 1}
                     </span>
-                    <Icon className="h-6 w-6 text-cyan-600" aria-hidden="true" />
+                    <Icon className="h-6 w-6 text-cyan-600 dark:text-vantix-cyan" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-4 text-xl font-bold">{step.title}</h3>
-                  <p className="mt-2 leading-relaxed text-slate-600">{step.text}</p>
+                  <h3 className="mt-4 text-xl font-bold text-vantix-fg">{step.title}</h3>
+                  <p className="mt-2 leading-relaxed text-vantix-fg-muted">{step.text}</p>
                 </li>
               )
             })}
@@ -220,7 +220,7 @@ export function LandingView({
         </section>
 
         {/* Benefits */}
-        <section id="benefits" className="bg-slate-50 py-12 sm:py-16" aria-labelledby="benefits-title">
+        <section id="benefits" className="bg-vantix-surface-muted py-12 sm:py-16" aria-labelledby="benefits-title">
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-8">
             <h2 id="benefits-title" className="text-center text-2xl font-extrabold sm:text-4xl">
               למה להזמין משלוחי אוכל דרך Vantix
@@ -229,10 +229,10 @@ export function LandingView({
               {BENEFITS.map((b, i) => {
                 const Icon = BENEFIT_ICONS[i]
                 return (
-                  <li key={b.title} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                    <Icon className="h-7 w-7 text-orange-500" aria-hidden="true" />
-                    <h3 className="mt-3 text-lg font-bold">{b.title}</h3>
-                    <p className="mt-2 leading-relaxed text-slate-600">{b.text}</p>
+                  <li key={b.title} className="rounded-3xl bg-vantix-surface-raised p-6 shadow-sm ring-1 ring-vantix-line/15">
+                    <Icon className="h-7 w-7 text-vantix-cyan" aria-hidden="true" />
+                    <h3 className="mt-3 text-lg font-bold text-vantix-fg">{b.title}</h3>
+                    <p className="mt-2 leading-relaxed text-vantix-fg-muted">{b.text}</p>
                   </li>
                 )
               })}
@@ -243,7 +243,7 @@ export function LandingView({
               {CUISINES.map((c) => (
                 <li
                   key={c}
-                  className="rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700"
+                  className="rounded-full border border-vantix-cyan/25 bg-vantix-surface-raised px-4 py-2 text-sm font-semibold text-vantix-fg"
                 >
                   {c}
                 </li>
@@ -254,11 +254,11 @@ export function LandingView({
 
         {/* Cashback / registered */}
         <section id="cashback" className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-8 sm:py-16" aria-labelledby="cashback-title">
-          <div className="rounded-[2rem] bg-gradient-to-br from-slate-900 to-slate-800 p-8 text-white sm:p-12">
+          <div className="rounded-[2rem] border border-transparent bg-gradient-to-br from-slate-900 to-slate-800 p-8 text-white sm:p-12 dark:border-vantix-cyan/30 dark:from-vantix-surface-raised dark:to-vantix-surface-muted dark:text-vantix-fg">
             <h2 id="cashback-title" className="text-2xl font-extrabold sm:text-4xl">
               משתמש רשום? הארנק והקאשבק מחכים לכם
             </h2>
-            <p className="mt-4 max-w-2xl leading-relaxed text-slate-200">
+            <p className="mt-4 max-w-2xl leading-relaxed text-slate-200 dark:text-vantix-fg-muted">
               התחברו כדי לראות את יתרת הארנק, את הקאשבק שצברתם ואת היסטוריית ההזמנות, ולהשתמש ביתרה בהזמנה הבאה.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -267,7 +267,7 @@ export function LandingView({
               </Link>
               <Link
                 to={CTA_GUEST_TO}
-                className="inline-flex min-h-[52px] items-center justify-center rounded-full border-2 border-white/60 px-8 py-3 text-base font-bold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-[52px] items-center justify-center rounded-full border-2 border-white/60 px-8 py-3 text-base font-bold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:border-vantix-cyan dark:text-vantix-cyan dark:hover:bg-vantix-cyan/10 dark:focus-visible:outline-vantix-cyan"
               >
                 {CTA_GUEST_LABEL}
               </Link>
@@ -278,11 +278,11 @@ export function LandingView({
 
         {/* Payments / crypto */}
         <section id="payments" className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-8" aria-labelledby="payments-title">
-          <div className="rounded-[2rem] border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-cyan-50 p-8 text-center shadow-sm sm:p-12">
-            <h2 id="payments-title" className="text-2xl font-extrabold sm:text-4xl">
+          <div className="rounded-[2rem] border border-vantix-cyan/25 bg-gradient-to-br from-vantix-orange/10 via-vantix-surface-raised to-brand-sky/10 p-8 text-center shadow-sm sm:p-12 dark:from-vantix-surface-muted dark:via-vantix-surface-raised dark:to-vantix-cyan/10">
+            <h2 id="payments-title" className="text-2xl font-extrabold text-vantix-fg sm:text-4xl">
               {PAYMENTS_TITLE}
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-700 sm:text-lg">
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-vantix-fg-muted sm:text-lg">
               {PAYMENTS_LEAD}
             </p>
             <ul className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -293,8 +293,8 @@ export function LandingView({
                     key={opt.type}
                     className={
                       isCrypto
-                        ? 'inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-bold text-white shadow-md'
-                        : 'inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700'
+                        ? 'inline-flex items-center gap-2 rounded-full bg-vantix-cyan px-4 py-2 text-sm font-bold text-white shadow-md dark:text-black'
+                        : 'inline-flex items-center gap-2 rounded-full border border-vantix-line/15 bg-vantix-surface-raised px-4 py-2 text-sm font-semibold text-vantix-fg'
                     }
                   >
                     <PaymentMethodIcon type={opt.type} boxed={false} className="h-5 w-5" />
@@ -315,19 +315,19 @@ export function LandingView({
           </h2>
           <div className="mt-8 space-y-3">
             {FAQ.map((item) => (
-              <details key={item.q} className="group rounded-2xl border border-slate-200 bg-white p-5" open>
-                <summary className="cursor-pointer list-none text-lg font-bold">{item.q}</summary>
-                <p className="mt-2 leading-relaxed text-slate-600">{item.a}</p>
+              <details key={item.q} className="group rounded-2xl border border-vantix-line/15 bg-vantix-surface-raised p-5" open>
+                <summary className="cursor-pointer list-none text-lg font-bold text-vantix-fg">{item.q}</summary>
+                <p className="mt-2 leading-relaxed text-vantix-fg-muted">{item.a}</p>
               </details>
             ))}
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-slate-50">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-slate-600 sm:flex-row sm:px-8">
+      <footer className="border-t border-vantix-line/10 bg-vantix-surface-muted">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-vantix-fg-muted sm:flex-row sm:px-8">
           <span>© Vantix. כל הזכויות שמורות.</span>
-          <a href={`mailto:${LANDING_CONTACT_EMAIL}`} className="font-semibold text-slate-800 underline-offset-2 hover:underline">
+          <a href={`mailto:${LANDING_CONTACT_EMAIL}`} className="font-semibold text-vantix-fg underline-offset-2 hover:underline">
             {LANDING_CONTACT_EMAIL}
           </a>
         </div>
