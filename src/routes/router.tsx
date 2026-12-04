@@ -2,6 +2,8 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { RootLayout } from '../layouts/RootLayout'
 import { AppLayout } from '../layouts/AppLayout'
 import { HomePage } from '../screens/home/HomePage'
+import { LandingPage } from '../screens/landing/LandingPage'
+import { isNativeMobile } from '../lib/native'
 import { RestaurantsPage } from '../screens/restaurants/RestaurantsPage'
 import { RestaurantMenuPage } from '../screens/restaurants/RestaurantMenuPage'
 import { SearchPage } from '../screens/search/SearchPage'
@@ -16,11 +18,19 @@ import { NotFoundPage } from '../screens/errors/NotFoundPage'
 import { RouteErrorPage } from '../screens/errors/RouteErrorPage'
 import { ROUTES } from '../constants/app'
 
+/**
+ * "/" באתר (ווב): דף נחיתה עצמאי (SEO) מחוץ ל-AppLayout — בלי ניווט עליון/תחתון של האפליקציה.
+ * חייב להופיע לפני ראוט ה-AppLayout (בשוויון ניקוד הראשון מנצח). משתמש מחובר מופנה למסעדות.
+ * באפליקציה הנייטיבית (Capacitor) נשאר מסך הבית הקיים בתוך AppLayout, בדיוק כמו קודם.
+ */
+const isNative = isNativeMobile()
+
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     errorElement: <RouteErrorPage />,
     children: [
+  ...(isNative ? [] : [{ path: '/', element: <LandingPage /> }]),
   {
     path: '/live',
     element: <Navigate to={ROUTES.RESTAURANTS} replace />,
@@ -34,14 +44,18 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     errorElement: <RouteErrorPage />,
     children: [
-      {
-        index: true,
-        element: (
-          <GuestOnlyGuard>
-            <HomePage />
-          </GuestOnlyGuard>
-        ),
-      },
+      ...(isNative
+        ? [
+            {
+              index: true as const,
+              element: (
+                <GuestOnlyGuard>
+                  <HomePage />
+                </GuestOnlyGuard>
+              ),
+            },
+          ]
+        : []),
       {
         // גלישה חופשית ללא התחברות — ההתחברות נדרשת רק בשלב התשלום (checkout).
         path: 'restaurants',

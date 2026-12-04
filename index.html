@@ -43,6 +43,23 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      /* דף הנחיתה הסטטי (prerender) לא מוצג באפליקציה הנייטיבית ולמשתמש מחובר (הוא מופנה למסעדות). */
+      (function () {
+        try {
+          var native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+          var authed = false;
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k && k.indexOf('firebase:authUser:') === 0) { authed = true; break; }
+          }
+          if (native || authed) document.documentElement.classList.add('vx-skip-landing');
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html.vx-skip-landing #root > .vx-landing { display: none; }
+    </style>
     <style>
       html.dark { background-color: #000; }
       html:not(.dark) { background-color: #fafafa; }

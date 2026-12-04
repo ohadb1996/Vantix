@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /orders
+Disallow: /profile
+
+Sitemap: https://vantix.web.app/sitemap.xml
