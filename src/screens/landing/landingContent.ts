@@ -12,7 +12,7 @@ export const LANDING_CONTACT_EMAIL = 'vantixsupport@gmail.com'
 export const LANDING_TITLE = 'Vantix – משלוחי אוכל והזמנת אוכל בזול | אפליקציית משלוחים'
 export const LANDING_DESCRIPTION =
   'Vantix – אפליקציית משלוחי אוכל: הזמנת אוכל בזול מהמסעדות האהובות, מעקב אחרי השליח על המפה וקאשבק לארנק. עיינו בתפריטים בלי להירשם והזמינו עכשיו.'
-export const LANDING_KEYWORDS = 'משלוחי אוכל, הזמנת אוכל בזול, אפליקציית משלוחים, Vantix, קאשבק, מסעדות'
+export const LANDING_KEYWORDS = 'משלוחי אוכל, הזמנת אוכל בזול, אפליקציית משלוחים, Vantix, קאשבק, מסעדות, קריפטו'
 
 export const LANDING_OG_IMAGE_PATH = '/assets/landing/vantix-og-1200x630-v1.jpg'
 export const LANDING_OG_IMAGE_URL = `${PUBLIC_APP_URL}${LANDING_OG_IMAGE_PATH}`
@@ -38,6 +38,11 @@ export const LANDING_LEAD =
 export const LANDING_GUEST_NOTE =
   'אפשר לדפדף במסעדות ולבנות הזמנה בלי להתחבר. ההתחברות נדרשת רק בשלב התשלום.'
 
+/** בלוק תשלומים בדף הנחיתה — תוויות האייקונים מגיעות מ-CHECKOUT_PAYMENT_OPTIONS. */
+export const PAYMENTS_TITLE = 'מגוון דרכי תשלום – גם בקריפטו'
+export const PAYMENTS_LEAD =
+  'משלמים בכרטיס אשראי, במזומן, מיתרת הארנק, ב-Google Pay או ב-Apple Pay. אפשר גם לקנות בקריפטו – ביטקוין או USDT.'
+
 export const HOW_IT_WORKS = [
   {
     title: 'בוחרים מסעדה',
@@ -45,7 +50,7 @@ export const HOW_IT_WORKS = [
   },
   {
     title: 'מזמינים ומשלמים',
-    text: 'מוסיפים מנות לעגלה ובוחרים משלוח או איסוף עצמי. משלמים בכרטיס אשראי, במזומן או מיתרת הארנק, בהתאם לעסק.',
+    text: 'מוסיפים מנות לעגלה ובוחרים משלוח או איסוף עצמי. יש מגוון דרכי תשלום – כרטיס אשראי, מזומן, יתרת ארנק ועוד – ואפשר גם לשלם בקריפטו.',
   },
   {
     title: 'עוקבים אחרי המשלוח',
@@ -111,6 +116,10 @@ export const FAQ = [
   {
     q: 'האם האפליקציה זמינה ב-Google Play וב-App Store?',
     a: 'האפליקציה תהיה זמינה בקרוב ב-Google Play וב-App Store. עד אז אפשר להזמין ישירות דרך האתר.',
+  },
+  {
+    q: 'באילו אמצעי תשלום אפשר לשלם ב-Vantix?',
+    a: 'אפשר לשלם בכרטיס אשראי, במזומן, מיתרת הארנק, ב-Google Pay או ב-Apple Pay, וגם בקריפטו – ביטקוין או USDT.',
   },
   {
     q: 'איך יוצרים קשר עם התמיכה?',

@@ -1,5 +1,7 @@
 import type { ComponentType, ReactNode } from 'react'
 import { Bell, Coins, Leaf, MapPin, Search, ShoppingBag, Store, UtensilsCrossed, Wallet } from 'lucide-react'
+import { PaymentMethodIcon } from '../../components/checkout/PaymentMethodIcon'
+import { CHECKOUT_PAYMENT_OPTIONS } from '../../types/customerProfile'
 import {
   APP_STORE_URL,
   BENEFITS,
@@ -15,6 +17,8 @@ import {
   LANDING_H1,
   LANDING_LEAD,
   LANDING_LOGO_PATH,
+  PAYMENTS_LEAD,
+  PAYMENTS_TITLE,
   PLAY_STORE_URL,
   STORES_LIVE,
 } from './landingContent'
@@ -101,7 +105,17 @@ function StoreBadge({
   )
 }
 
-export function LandingView({ LinkComponent = AnchorLink }: { LinkComponent?: LandingLinkComponent }) {
+export function LandingView({
+  LinkComponent = AnchorLink,
+  header = null,
+  belowContent = null,
+}: {
+  LinkComponent?: LandingLinkComponent
+  /** Optional client-only chrome (e.g. the shared app MainNav). Omitted in prerender. */
+  header?: ReactNode
+  /** Optional blocks after the marketing sections (e.g. in-app SMART HANDOFF cards). */
+  belowContent?: ReactNode
+}) {
   const Link = LinkComponent
   return (
     <div
@@ -109,23 +123,7 @@ export function LandingView({ LinkComponent = AnchorLink }: { LinkComponent?: La
       dir="rtl"
       lang="he"
     >
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-8">
-        <Link to="/" className="flex items-center">
-          <img
-            src={LANDING_LOGO_PATH}
-            alt="Vantix"
-            width={640}
-            height={433}
-            className="h-14 w-auto sm:h-16"
-          />
-        </Link>
-        <Link
-          to={CTA_REGISTERED_TO}
-          className="rounded-full px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
-        >
-          התחברות
-        </Link>
-      </header>
+      {header}
 
       <main>
         {/* Hero */}
@@ -276,6 +274,39 @@ export function LandingView({ LinkComponent = AnchorLink }: { LinkComponent?: La
             </div>
           </div>
         </section>
+
+
+        {/* Payments / crypto */}
+        <section id="payments" className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-8" aria-labelledby="payments-title">
+          <div className="rounded-[2rem] border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-cyan-50 p-8 text-center shadow-sm sm:p-12">
+            <h2 id="payments-title" className="text-2xl font-extrabold sm:text-4xl">
+              {PAYMENTS_TITLE}
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-700 sm:text-lg">
+              {PAYMENTS_LEAD}
+            </p>
+            <ul className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              {CHECKOUT_PAYMENT_OPTIONS.map((opt) => {
+                const isCrypto = opt.type === 'crypto'
+                return (
+                  <li
+                    key={opt.type}
+                    className={
+                      isCrypto
+                        ? 'inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-bold text-white shadow-md'
+                        : 'inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700'
+                    }
+                  >
+                    <PaymentMethodIcon type={opt.type} boxed={false} className="h-5 w-5" />
+                    <span>{opt.label}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </section>
+
+        {belowContent}
 
         {/* FAQ */}
         <section id="faq" className="mx-auto w-full max-w-3xl px-4 pb-14 sm:px-8 sm:pb-20" aria-labelledby="faq-title">

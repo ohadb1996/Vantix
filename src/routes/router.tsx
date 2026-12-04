@@ -21,7 +21,8 @@ import { RouteErrorPage } from '../screens/errors/RouteErrorPage'
 import { ROUTES } from '../constants/app'
 
 /**
- * "/" באתר (ווב): דף נחיתה עצמאי (SEO) מחוץ ל-AppLayout — בלי ניווט עליון/תחתון של האפליקציה.
+ * "/" באתר (ווב): דף נחיתה עצמאי (SEO) מחוץ ל-AppLayout — בלי תפריט תחתון.
+ * הסרגל העליון מגיע מ-MainNav (אותו רכיב כמו בשאר האפליקציה) דרך LandingPage.
  * חייב להופיע לפני ראוט ה-AppLayout (בשוויון ניקוד הראשון מנצח). משתמש מחובר מופנה למסעדות.
  * באפליקציה הנייטיבית (Capacitor) נשאר מסך הבית הקיים בתוך AppLayout, בדיוק כמו קודם.
  */

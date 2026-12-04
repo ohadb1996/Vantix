@@ -7,6 +7,8 @@ import {
   CTA_GUEST_TO,
   CTA_REGISTERED_LABEL,
   CTA_REGISTERED_TO,
+  PAYMENTS_LEAD,
+  PAYMENTS_TITLE,
   LANDING_DESCRIPTION,
   LANDING_TITLE,
   LANDING_URL,
@@ -53,5 +55,13 @@ describe('landing SEO content', () => {
     expect(raw).toContain('vantixsupport@gmail.com')
     expect(raw).not.toMatch(/AIza|apiKey/)
     expect(html + head).not.toMatch(/AIza|apiKey|wa\.me/)
+  })
+
+  it('includes a prominent payment-methods section with crypto in the prerendered HTML', () => {
+    expect(html).toContain(PAYMENTS_TITLE)
+    expect(html).toContain(PAYMENTS_LEAD)
+    expect(html).toContain('קריפטו')
+    expect(html).toContain('ביטקוין או USDT')
+    expect(html).toContain('id="payments"')
   })
 })
