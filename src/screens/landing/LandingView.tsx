@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
+import { RotatingVantixLogo } from '../../components/branding/RotatingVantixLogo'
 import { Bell, Coins, Leaf, MapPin, Search, ShoppingBag, Store, UtensilsCrossed, Wallet } from 'lucide-react'
 import { PaymentMethodIcon } from '../../components/checkout/PaymentMethodIcon'
 import { CHECKOUT_PAYMENT_OPTIONS } from '../../types/customerProfile'
@@ -16,7 +17,6 @@ import {
   LANDING_GUEST_NOTE,
   LANDING_H1,
   LANDING_LEAD,
-  LANDING_LOGO_PATH,
   PAYMENTS_LEAD,
   PAYMENTS_TITLE,
   PLAY_STORE_URL,
@@ -115,9 +115,9 @@ export function LandingView({
   LinkComponent?: LandingLinkComponent
   /** Optional client-only chrome (e.g. the shared app MainNav). Omitted in prerender and when AppLayout already provides it. */
   header?: ReactNode
-  /** Client-only home widgets under the hero (filters, wallet/location, featured). Omitted in prerender. */
+  /** Client-only home widgets under the hero (filters, wallet/location, partners carousel). Omitted in prerender. */
   afterHero?: ReactNode
-  /** Optional blocks after the marketing sections (e.g. carousel + SMART HANDOFF). */
+  /** Optional blocks after the marketing sections (e.g. SMART HANDOFF cards). */
   belowContent?: ReactNode
   /** When true, flows inside AppLayout's scroll main (no nested page scroller / <main>). */
   embedded?: boolean
@@ -177,11 +177,10 @@ export function LandingView({
 
             <div className="mx-auto w-full max-w-sm">
               <div className="rounded-[2rem] border border-vantix-cyan/20 bg-vantix-surface-raised p-6 shadow-xl shadow-vantix-orange/20 dark:shadow-vantix">
-                <img
-                  src={LANDING_LOGO_PATH}
+                <RotatingVantixLogo
+                  staticWordmark
+                  variant="hero"
                   alt="לוגו Vantix – משלוחי אוכל"
-                  width={640}
-                  height={433}
                   className="mx-auto w-full max-w-[18rem]"
                 />
                 <ul className="mt-4 space-y-2 text-sm font-medium text-vantix-fg">

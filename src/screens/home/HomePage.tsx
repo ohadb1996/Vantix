@@ -2,7 +2,6 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { BusinessPartnersCTA } from '../../components/partners/BusinessPartnersCTA'
 import { SpotlightCta } from '../../components/partners/SpotlightCta'
-import { PartnersCarousel } from '../../components/partners/PartnersCarousel'
 import { HomeDiscoverSection } from '../../components/home/HomeDiscoverSection'
 import { mockSpotlightCampaign } from '../../mocks/discovery'
 import { ROUTES } from '../../constants/app'
@@ -31,7 +30,6 @@ export const HomePage = () => {
       afterHero={<HomeDiscoverSection />}
       belowContent={
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 pb-10 sm:px-8 sm:pb-14">
-          <PartnersCarousel />
           <SpotlightCta campaign={mockSpotlightCampaign} />
           <BusinessPartnersCTA />
         </div>
