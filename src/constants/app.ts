@@ -18,7 +18,7 @@ export const APP_APPLE_TOUCH_ICON = '/apple-touch-icon.png'
 export const APP_FAVICON_32 = '/favicon-32x32.png'
 
 export const ROUTES = {
-  HOME: '/home',
+  HOME: '/',
   RESTAURANTS: '/restaurants',
   SEARCH: '/search',
   RESTAURANT_MENU: (id: string) => `/restaurants/${id}`,

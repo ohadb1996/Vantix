@@ -108,24 +108,35 @@ function StoreBadge({
 export function LandingView({
   LinkComponent = AnchorLink,
   header = null,
+  afterHero = null,
   belowContent = null,
+  embedded = false,
 }: {
   LinkComponent?: LandingLinkComponent
-  /** Optional client-only chrome (e.g. the shared app MainNav). Omitted in prerender. */
+  /** Optional client-only chrome (e.g. the shared app MainNav). Omitted in prerender and when AppLayout already provides it. */
   header?: ReactNode
-  /** Optional blocks after the marketing sections (e.g. in-app SMART HANDOFF cards). */
+  /** Client-only home widgets under the hero (filters, wallet/location, featured). Omitted in prerender. */
+  afterHero?: ReactNode
+  /** Optional blocks after the marketing sections (e.g. carousel + SMART HANDOFF). */
   belowContent?: ReactNode
+  /** When true, flows inside AppLayout's scroll main (no nested page scroller / <main>). */
+  embedded?: boolean
 }) {
   const Link = LinkComponent
+  const Body = embedded ? 'div' : 'main'
   return (
     <div
-      className="vx-landing h-full overflow-y-auto overflow-x-hidden bg-vantix-surface text-vantix-fg"
+      className={
+        embedded
+          ? 'vx-landing overflow-x-hidden bg-vantix-surface text-vantix-fg'
+          : 'vx-landing h-full overflow-y-auto overflow-x-hidden bg-vantix-surface text-vantix-fg'
+      }
       dir="rtl"
       lang="he"
     >
       {header}
 
-      <main>
+      <Body>
         {/* Hero */}
         <section className="relative overflow-hidden bg-gradient-to-b from-vantix-orange/10 via-vantix-surface to-vantix-surface dark:from-vantix-cyan/10">
           <div
@@ -191,6 +202,8 @@ export function LandingView({
             </div>
           </div>
         </section>
+
+        {afterHero}
 
         {/* How it works */}
         <section id="how" className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-8 sm:py-16" aria-labelledby="how-title">
@@ -322,7 +335,7 @@ export function LandingView({
             ))}
           </div>
         </section>
-      </main>
+      </Body>
 
       <footer className="border-t border-vantix-line/10 bg-vantix-surface-muted">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-vantix-fg-muted sm:flex-row sm:px-8">

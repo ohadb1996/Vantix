@@ -8,6 +8,7 @@ export const AppLayout = () => {
   const location = useLocation()
   const scrolled = useScrolled()
   const isRestaurantMenu = /^\/restaurants\/[^/]+$/.test(location.pathname)
+  const isHome = location.pathname === '/'
   const navExpanded = isRestaurantMenu ? false : scrolled
 
   const headerPadding = navExpanded
@@ -26,9 +27,13 @@ export const AppLayout = () => {
       </header>
 
       <main
-        className={`scrollbar-hide mx-auto flex w-full max-w-6xl min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain px-3 pb-[calc(7rem+var(--sab))] sm:px-6 sm:pb-32 lg:px-10 ${
-          isRestaurantMenu ? 'gap-0' : 'gap-8 sm:gap-12'
-        }`}
+        className={
+          isHome
+            ? 'scrollbar-hide min-h-0 flex-1 overflow-y-auto overscroll-y-contain pb-[calc(7rem+var(--sab))] sm:pb-32'
+            : `scrollbar-hide mx-auto flex w-full max-w-6xl min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain px-3 pb-[calc(7rem+var(--sab))] sm:px-6 sm:pb-32 lg:px-10 ${
+                isRestaurantMenu ? 'gap-0' : 'gap-8 sm:gap-12'
+              }`
+        }
       >
         <Outlet />
       </main>
