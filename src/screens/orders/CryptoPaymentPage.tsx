@@ -101,7 +101,8 @@ function goBackFromCryptoPay(
 export function CryptoPaymentPage() {
   const { orderId } = useParams<{ orderId: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  // אורח שהזמין (סשן אנונימי) רשאי להשלים תשלום קריפטו להזמנה שלו
+  const { authUser: user } = useAuth();
 
   const toast = useToast();
   const [order, setOrder] = useState<Order | null>(null);

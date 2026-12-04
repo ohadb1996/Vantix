@@ -25,7 +25,8 @@ export function OrderTrackingPage() {
   const { orderId } = useParams<{ orderId: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  // אורח שהזמין (סשן אנונימי) רשאי לעקוב אחרי ההזמנה שלו
+  const { authUser: user } = useAuth()
   const toast = useToast()
   const { order, delivery, business, markers, stepIndex, loading, error } = useOrderTracking(orderId)
 

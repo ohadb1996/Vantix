@@ -11,6 +11,7 @@ import type { ConfirmationResult, RecaptchaVerifier } from 'firebase/auth'
 import {
   getRedirectResult,
   onAuthStateChanged,
+  signInAnonymously,
   signInWithEmailAndPassword,
   signOut,
   type User,
@@ -24,12 +25,23 @@ import {
 } from '../services/auth'
 import { signInWithGoogle } from '../services/googleAuth'
 import { getAuthErrorMessage, throwFriendlyAuthError } from '../utils/authErrors'
+import { splitAuthUser } from '../utils/customerTier'
 
 const ACCOUNT_EXISTS_MSG =
   'לאימייל הזה כבר קיים חשבון עם אימייל וסיסמה. התחבר/י עם אותו אימייל וסיסמה.'
 
 type AuthContextValue = {
+  /**
+   * לקוח רשום בלבד (חשבון אמיתי). משתמש אנונימי (אורח) הוא `null` כאן,
+   * כך שכל ה-UI הקיים (ארנק, פרופיל, ניווט, לייקים) מתייחס אליו כאל אורח.
+   */
   user: User | null
+  /** משתמש ה-Firebase הנוכחי כפי שהוא — כולל אורח אנונימי. לתשלום ולמעקב הזמנה. */
+  authUser: User | null
+  /** יש סשן אורח אנונימי (אורח שהתחיל הזמנה) */
+  isGuestSession: boolean
+  /** מבטיח שיש משתמש Firebase (רשום או אנונימי) — נכנס אנונימית לאורח לפני הזמנה */
+  ensureGuestSession: () => Promise<User>
   loading: boolean
   /** שגיאה מהתחברות (למשל redirect מ-Google) – נמחקת אחרי קריאה */
   authError: string | null
@@ -49,7 +61,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 export const AuthProvider = ({ children }: PropsWithChildren) => {
-  const [user, setUser] = useState<User | null>(null)
+  const [authUser, setAuthUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const [authError, setAuthError] = useState<string | null>(null)
 
@@ -57,9 +69,10 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     const auth = getFirebaseAuth()
 
     const handleUser = (currentUser: User | null) => {
-      setUser(currentUser)
+      setAuthUser(currentUser)
       setLoading(false)
-      if (currentUser) {
+      // פרופיל לקוח (Customers/{uid}) נוצר רק לחשבון אמיתי — לא לאורח אנונימי
+      if (currentUser && !currentUser.isAnonymous) {
         void ensureCustomerProfileOnSignIn(currentUser).catch((err) => {
           console.warn('[Auth] ensureCustomerProfileOnSignIn failed:', err)
         })
@@ -156,9 +169,22 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
 
   const clearAuthError = useCallback(() => setAuthError(null), [])
 
+  const ensureGuestSession = useCallback(async (): Promise<User> => {
+    const auth = getFirebaseAuth()
+    if (auth.currentUser) return auth.currentUser
+    const cred = await signInAnonymously(auth)
+    return cred.user
+  }, [])
+
+  const { registeredUser, guestSessionUser } = splitAuthUser(authUser)
+  const user = registeredUser
+
   const value = useMemo(
     () => ({
       user,
+      authUser,
+      isGuestSession: !!guestSessionUser,
+      ensureGuestSession,
       loading,
       authError,
       clearAuthError,
@@ -170,7 +196,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
       confirmLinkPhone,
       logout,
     }),
-    [user, loading, authError, clearAuthError],
+    [user, authUser, guestSessionUser, loading, authError, clearAuthError, ensureGuestSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

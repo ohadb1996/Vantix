@@ -17,7 +17,7 @@ const statusLabels: Record<string, string> = {
 
 /** רשימת הזמנות של המשתמש המחובר (created_by_uid). משמשת את מסך ההזמנות ואת הארנק. */
 export function OrderHistoryList({ limit }: { limit?: number }) {
-  const { user } = useAuth()
+  const { authUser: user } = useAuth()
 
   const { data: orders, isLoading, error } = useQuery({
     queryKey: ['myOrders', user?.uid],

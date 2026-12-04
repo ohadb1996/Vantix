@@ -34,7 +34,15 @@ import { PopularDishesRow } from '../../components/menu/PopularDishesRow'
 import { PopularBadge } from '../../components/menu/PopularBadge'
 import { DietaryBadge } from '../../components/menu/DietaryBadge'
 import { CashbackBadge } from '../../components/menu/CashbackBadge'
-import { getCustomerCapabilities } from '../../utils/customerTier'
+import { getCustomerCapabilities, isPaymentTypeAllowedForTier } from '../../utils/customerTier'
+import { GuestCheckoutDetails } from '../../components/checkout/GuestCheckoutDetails'
+import {
+  EMPTY_GUEST_CARD,
+  toOneTimeCardPayload,
+  validateGuestOneTimeCard,
+  type GuestCardErrors,
+  type GuestOneTimeCard,
+} from '../../utils/guestCheckout'
 import { useMenuItemStats } from '../../hooks/useMenuItemStats'
 import { getAppScrollRoot, useMainScrollPast, useLockAppScroll } from '../../hooks/useScrolled'
 import { incrementMenuItemOrderCounts } from '../../services/menuItemStats'
@@ -164,7 +172,9 @@ export const RestaurantMenuPage = () => {
   const { cart, addToCart, removeFromCart, updateLineOptions, clearCart, totalItems, totalPrice } = useCart(businessId, menu?.items ?? null)
   const { orderCounts, bumpLocalCounts } = useMenuItemStats(businessId)
   const compactStickyNav = useMainScrollPast(72)
-  const { user } = useAuth()
+  // user = לקוח רשום בלבד; אורח (כולל סשן אנונימי) = null
+  const { user, ensureGuestSession } = useAuth()
+  const isGuestCheckout = !user
   const queryClient = useQueryClient()
   const { openAuthSheet } = useAuthSheet()
   const toast = useToast()
@@ -202,15 +212,18 @@ export const RestaurantMenuPage = () => {
     setShowCartPanel(true)
   }, [])
 
-  /** פתיחת מסך התשלום — דורש התחברות; אחרת מפנה להתחברות ומחזיר לכאן. */
+  /**
+   * פתיחת מסך התשלום. אורח (כש-GUEST_CHECKOUT_ENABLED פעיל) ממשיך ישר — בלי מסך התחברות;
+   * נכנס אנונימית ברקע (Firebase Anonymous Auth) כדי שחישוב משלוח/תשלום יעבדו מול השרת.
+   */
   const openCheckout = useCallback(() => {
     if (!businessId) return
     if (!isOpenNow) {
       toast.info('העסק סגור כעת ולא מקבל הזמנות חדשות')
       return
     }
-    // אורח ללא חשבון: ההזמנה דורשת חשבון (GUEST_CHECKOUT_ENABLED כבוי). מציעים הרשמה עם קאשבק.
-    if (!user || !getCustomerCapabilities(user).canOrder) {
+    // getCustomerCapabilities(null).canOrder === GUEST_CHECKOUT_ENABLED
+    if (!getCustomerCapabilities(user).canOrder) {
       toast.info(
         cashbackPercent != null && cashbackPercent > 0
           ? `כדי להשלים הזמנה צריך להתחבר. נרשמים וצוברים ${cashbackPercent}% קאשבק לארנק`
@@ -219,10 +232,15 @@ export const RestaurantMenuPage = () => {
       openAuthSheet(user ? 'register' : 'login', ROUTES.RESTAURANT_MENU(businessId))
       return
     }
+    if (!user) {
+      void ensureGuestSession().catch(() => {
+        toast.error('לא הצלחנו להתחיל הזמנה כאורח. נסו שוב או התחברו.')
+      })
+    }
     void haptic.medium()
     setShowCartPanel(false)
     setShowCheckout(true)
-  }, [businessId, isOpenNow, user, toast, openAuthSheet, cashbackPercent])
+  }, [businessId, isOpenNow, user, toast, openAuthSheet, cashbackPercent, ensureGuestSession])
 
   const [placing, setPlacing] = useState(false)
   const [showCheckout, setShowCheckout] = useState(false)
@@ -287,6 +305,9 @@ export const RestaurantMenuPage = () => {
   const [creditCvv, setCreditCvv] = useState('')
   const [creditCardNumber, setCreditCardNumber] = useState('')
   const [creditSecurityErrors, setCreditSecurityErrors] = useState<{ cvv?: string; cardNumber?: string }>({})
+  // אורח: כרטיס חד-פעמי (לא נשמר)
+  const [guestCard, setGuestCard] = useState<GuestOneTimeCard>(EMPTY_GUEST_CARD)
+  const [guestCardErrors, setGuestCardErrors] = useState<GuestCardErrors>({})
 
   const selectedSavedCard = useMemo(
     () => savedPayments.find((p) => p.id === selectedPaymentId),
@@ -298,8 +319,10 @@ export const RestaurantMenuPage = () => {
     /^\d{3,4}$/.test(creditCvv) &&
     (!requireFullCard || stripCardNumber(creditCardNumber).length === 16)
   const needsInlineCardFields =
+    !isGuestCheckout &&
     selectedPaymentType === 'credit' && !!selectedPaymentId && requireFullCard && !hasSessionSecrets
   const needsCvvField =
+    !isGuestCheckout &&
     selectedPaymentType === 'credit' && !!selectedPaymentId && !requireFullCard && !hasSessionSecrets
   const checkoutSubtotalBeforeTip = useMemo(() => {
     if (fulfillment !== 'delivery') return roundMoney(totalPrice)
@@ -507,10 +530,22 @@ export const RestaurantMenuPage = () => {
       err.payment = 'נא לבחור אמצעי תשלום'
       setPaymentHighlight(true)
       focus = 'payment'
+    } else if (isGuestCheckout && !isPaymentTypeAllowedForTier(selectedPaymentType, 'guest')) {
+      err.payment = 'אמצעי התשלום הזה זמין למשתמשים רשומים בלבד'
+      setPaymentHighlight(true)
+      focus = 'payment'
     } else if (selectedPaymentType === 'crypto' && !selectedCryptoCurrency) {
       err.payment = 'נא לבחור מטבע קריפטו (Bitcoin או USDT)'
       setPaymentHighlight(true)
       focus = 'payment'
+    } else if (isGuestCheckout && selectedPaymentType === 'credit') {
+      const cardErr = validateGuestOneTimeCard(guestCard)
+      setGuestCardErrors(cardErr)
+      if (Object.keys(cardErr).length) {
+        err._submit = 'נא להשלים את פרטי הכרטיס (תשלום חד-פעמי)'
+        setPaymentHighlight(true)
+        focus = 'payment'
+      }
     } else if (selectedPaymentType === 'credit' && !selectedPaymentId) {
       err.payment = 'נא לבחור כרטיס אשראי'
       setPaymentHighlight(true)
@@ -534,7 +569,7 @@ export const RestaurantMenuPage = () => {
     }
     setFormErrors(err)
     return { ok: Object.keys(err).length === 0, focus }
-  }, [form, fulfillment, selectedPaymentType, selectedCryptoCurrency, selectedPaymentId, creditCvv, creditCardNumber, needsCvvField, needsInlineCardFields, deliveryQuoteLoading, deliveryWithinRange, deliveryFee, deliveryQuoteError, walletBalance, checkoutTotal])
+  }, [form, fulfillment, selectedPaymentType, selectedCryptoCurrency, selectedPaymentId, creditCvv, creditCardNumber, needsCvvField, needsInlineCardFields, deliveryQuoteLoading, deliveryWithinRange, deliveryFee, deliveryQuoteError, walletBalance, checkoutTotal, isGuestCheckout, guestCard])
 
   const submitOrderBlocked =
     placing ||
@@ -740,6 +775,8 @@ export const RestaurantMenuPage = () => {
     setPlacing(true)
     setFormErrors({})
     try {
+      // אורח: מוודאים סשן אנונימי לפני הקריאה לשרת (השרת מזהה אורח לפי הטוקן — לא לפי דגל מהלקוח)
+      if (isGuestCheckout) await ensureGuestSession()
       const items: OrderItem[] = cart.map((l) => ({
         menuItemId: l.item.id,
         name: l.item.name,
@@ -832,7 +869,11 @@ export const RestaurantMenuPage = () => {
       const { orderId, paymentStatus } = await chargeAndPlaceOrder(
         order,
         courierTip,
-        {
+        isGuestCheckout
+          ? selectedPaymentType === 'credit'
+            ? { type: 'credit', ...toOneTimeCardPayload(guestCard) }
+            : { type: selectedPaymentType! }
+          : {
           type: selectedPaymentType!,
           savedPaymentId: selectedPaymentId,
           cvv: selectedPaymentType === 'credit' ? creditCvv : undefined,
@@ -841,11 +882,12 @@ export const RestaurantMenuPage = () => {
             (requireFullCard || stripCardNumber(creditCardNumber).length === 16)
               ? stripCardNumber(creditCardNumber)
               : undefined,
-        },
+            },
         deliveryFeeForOrder,
       )
       clearCart()
       dismissCheckout()
+      setGuestCard(EMPTY_GUEST_CARD)
       setSessionCardPaymentId(undefined)
       setCreditCvv('')
       setCreditCardNumber('')
@@ -1506,6 +1548,45 @@ export const RestaurantMenuPage = () => {
               </p>
             )}
 
+            {isGuestCheckout ? (
+              <GuestCheckoutDetails
+                contact={{
+                  fullName: form.customer_name,
+                  phone: form.customer_phone,
+                  phoneSecondary: form.customer_phone_secondary,
+                }}
+                address={{
+                  delivery_city: form.delivery_city,
+                  delivery_street: form.delivery_street,
+                  delivery_building_number: form.delivery_building_number,
+                  delivery_floor: form.delivery_floor,
+                  delivery_apartment: form.delivery_apartment,
+                  delivery_building_code: form.delivery_building_code,
+                }}
+                onContactChange={(c) => applyContact({ id: 'guest', ...c })}
+                onAddressChange={(a) => applyAddress({ id: 'guest', ...a })}
+                hideAddress={fulfillment === 'pickup'}
+                selectedPaymentType={selectedPaymentType}
+                selectedCryptoCurrency={selectedCryptoCurrency}
+                onSelectPaymentMethod={(type, coin) => {
+                  setGuestCardErrors({})
+                  applyPaymentMethod(type, undefined, coin)
+                }}
+                card={guestCard}
+                onCardChange={(c) => {
+                  setGuestCard(c)
+                  if (Object.keys(guestCardErrors).length) setGuestCardErrors({})
+                }}
+                cardErrors={guestCardErrors}
+                paymentHighlight={paymentHighlight}
+                paymentSectionRef={paymentSectionRef}
+                cashbackPercent={cashbackPercent}
+                onLoginClick={() => {
+                  closeCheckout()
+                  openAuthSheet('login', ROUTES.RESTAURANT_MENU(businessId))
+                }}
+              />
+            ) : (
             <CheckoutSavedSelector
               selectedContactId={selectedContactId}
               selectedAddressId={selectedAddressId}
@@ -1521,6 +1602,7 @@ export const RestaurantMenuPage = () => {
               paymentHighlight={paymentHighlight}
               paymentSectionRef={paymentSectionRef}
             />
+            )}
 
             {needsCvvField ? (
               <CheckoutCvvOnlyField

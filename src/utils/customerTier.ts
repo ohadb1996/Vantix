@@ -13,11 +13,12 @@ export type TierUserLike = { uid?: string | null; isAnonymous?: boolean | null }
 
 /**
  * האם מותר לאורח (ללא חשבון) להשלים הזמנה.
- * כבוי כרגע: התשלום והעברת ההזמנה דורשים משתמש מחובר (callables + כללי RTDB),
- * ולכן "הזמנה כאורח" דורשת Anonymous Auth + החלטה בשרת שלא מזכים קאשבק לאורחים.
- * ראו docs/customer-wallet-ux.md.
+ * פעיל (feat/guest-checkout): אורח נכנס עם Firebase Anonymous Auth בפתיחת מסך התשלום,
+ * משלם תשלום חד-פעמי בלבד, והשרת לא מזכה קאשבק לאורחים.
+ * דורש: ספק "Anonymous" פעיל ב-Firebase Auth + פריסת הפונקציות מהענף התואם ב-maxDelivery-partners.
+ * ראו docs/guest-checkout.md.
  */
-export const GUEST_CHECKOUT_ENABLED = false
+export const GUEST_CHECKOUT_ENABLED = true
 
 export function getCustomerTier(user: TierUserLike): CustomerTier {
   if (!user || !user.uid) return 'guest'
@@ -40,6 +41,8 @@ export type CustomerCapabilities = {
   canPayWithWallet: boolean
   /** צבירת קאשבק על הזמנה */
   earnsCashback: boolean
+  /** שמירת פרטים/כרטיסים לפעם הבאה (אורח: תשלום חד-פעמי בלבד) */
+  canSavePaymentMethods: boolean
 }
 
 export function getCustomerCapabilities(
@@ -56,5 +59,44 @@ export function getCustomerCapabilities(
     canViewWallet: registered,
     canPayWithWallet: registered,
     earnsCashback: registered,
+    canSavePaymentMethods: registered,
   }
+}
+
+/** סוגי תשלום בצ'קאאוט. אורח: חד-פעמי בלבד — בלי יתרת ארנק (ובלי כרטיס שמור). */
+export const REGISTERED_PAYMENT_TYPES = ['wallet_balance', 'gpay', 'apay', 'crypto', 'cash', 'credit'] as const
+export const GUEST_PAYMENT_TYPES = ['gpay', 'apay', 'crypto', 'cash', 'credit'] as const
+
+export function getCheckoutPaymentTypes(tier: CustomerTier): readonly string[] {
+  return tier === 'registered' ? REGISTERED_PAYMENT_TYPES : GUEST_PAYMENT_TYPES
+}
+
+export function isPaymentTypeAllowedForTier(type: string | null | undefined, tier: CustomerTier): boolean {
+  return !!type && getCheckoutPaymentTypes(tier).includes(type)
+}
+
+/**
+ * מפצל את משתמש ה-Firebase הנוכחי ל"לקוח רשום" ול"סשן אורח".
+ * `registeredUser` — רק חשבון אמיתי (לא אנונימי); זה ה-`user` שכל ה-UI הקיים מכיר.
+ * `guestSessionUser` — משתמש אנונימי (אורח שהתחיל הזמנה).
+ */
+export function splitAuthUser<T extends { uid?: string | null; isAnonymous?: boolean | null }>(
+  authUser: T | null | undefined,
+): { registeredUser: T | null; guestSessionUser: T | null } {
+  if (!authUser || !authUser.uid) return { registeredUser: null, guestSessionUser: null }
+  return authUser.isAnonymous === true
+    ? { registeredUser: null, guestSessionUser: authUser }
+    : { registeredUser: authUser, guestSessionUser: null }
+}
+
+/**
+ * האם לחיצה על מסעדה צריכה לשלוח לכניסה. כשהזמנת אורח פעילה — לעולם לא:
+ * האורח נכנס ישר לתפריט ולהזמנה, וההתחברות אופציונלית.
+ */
+export function shouldRequireLoginForMenu(
+  isLoggedIn: boolean,
+  opts: { guestCheckoutEnabled?: boolean } = {},
+): boolean {
+  const guestCheckout = opts.guestCheckoutEnabled ?? GUEST_CHECKOUT_ENABLED
+  return !isLoggedIn && !guestCheckout
 }

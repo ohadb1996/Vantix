@@ -5,7 +5,8 @@ import { OrderHistoryList } from '../../components/orders/OrderHistoryList'
 import { ROUTES } from '../../constants/app'
 
 export const OrderHistoryPage = () => {
-  const { user } = useAuth()
+  // כולל אורח עם סשן אנונימי — רואה את ההזמנות שביצע בסשן הזה
+  const { authUser: user } = useAuth()
   const { openAuthSheet } = useAuthSheet()
 
   if (!user) {

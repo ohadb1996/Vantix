@@ -8,8 +8,16 @@ import { ROUTES } from '../../constants/app'
  * מגן על נתיבים – רק משתמש מחובר רואה את התוכן.
  * אחרת פותח כרטיסיית התחברות מלמטה.
  */
-export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth()
+export function AuthGuard({
+  children,
+  allowGuestSession = false,
+}: {
+  children: React.ReactNode
+  /** גם סשן אורח אנונימי מורשה (מעקב/תשלום של הזמנה שהאורח עצמו יצר) */
+  allowGuestSession?: boolean
+}) {
+  const { user: registeredUser, authUser, loading } = useAuth()
+  const user = allowGuestSession ? authUser : registeredUser
   const location = useLocation()
   const { openAuthSheet } = useAuthSheet()
   const navigate = useNavigate()

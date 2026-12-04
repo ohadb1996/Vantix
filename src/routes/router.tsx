@@ -68,11 +68,11 @@ export const router = createBrowserRouter([
       },
       {
         path: 'orders/:orderId',
-        element: <AuthGuard><OrderTrackingPage /></AuthGuard>,
+        element: <AuthGuard allowGuestSession><OrderTrackingPage /></AuthGuard>,
       },
       {
         path: 'orders/:orderId/crypto-pay',
-        element: <AuthGuard><CryptoPaymentPage /></AuthGuard>,
+        element: <AuthGuard allowGuestSession><CryptoPaymentPage /></AuthGuard>,
       },
       {
         path: 'profile',
