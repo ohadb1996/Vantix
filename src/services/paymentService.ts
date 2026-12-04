@@ -7,6 +7,16 @@ export type CheckoutPaymentPayload = {
   savedPaymentId?: string
   cvv?: string
   cardNumber?: string
+  /**
+   * אורח (משתמש אנונימי): כרטיס חד-פעמי — נשלח לחיוב PayPlus בלבד, לא נשמר ולא נוצר טוקן.
+   * השרת דוחה savedPaymentId / wallet_balance לאורחים.
+   */
+  oneTimeCard?: {
+    cardNumber: string
+    expiryMonth: string
+    expiryYear: string
+    holderId: string
+  }
 }
 
 export type ChargeOrderResult = {

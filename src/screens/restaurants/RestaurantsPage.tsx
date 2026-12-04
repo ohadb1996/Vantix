@@ -15,6 +15,7 @@ import { useBusinessLikes } from '../../hooks/useBusinessLikes'
 import { useCustomerRestaurantCatalog } from '../../hooks/useCustomerRestaurantCatalog'
 import { useAuthSheet } from '../../context/AuthSheetContext'
 import { ROUTES } from '../../constants/app'
+import { shouldRequireLoginForMenu } from '../../utils/customerTier'
 import {
   FAVORITES_CATEGORY_ID,
   FAVORITES_CATEGORY_NAME,
@@ -197,7 +198,7 @@ export const RestaurantsPage = () => {
       key={b.businessId}
       to={menuPath}
       onClick={(event) => {
-        if (!isLoggedIn) {
+        if (shouldRequireLoginForMenu(isLoggedIn)) {
           event.preventDefault()
           openAuthSheet('login', menuPath)
         }

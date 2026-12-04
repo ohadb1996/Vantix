@@ -51,7 +51,12 @@
           var authed = false;
           for (var i = 0; i < localStorage.length; i++) {
             var k = localStorage.key(i);
-            if (k && k.indexOf('firebase:authUser:') === 0) { authed = true; break; }
+            if (k && k.indexOf('firebase:authUser:') === 0) {
+              // אורח אנונימי (הזמנת אורח) לא נחשב מחובר — עדיין רואה את דף הנחיתה
+              var anon = false;
+              try { anon = JSON.parse(localStorage.getItem(k) || '{}').isAnonymous === true; } catch (e2) {}
+              if (!anon) { authed = true; break; }
+            }
           }
           if (native || authed) document.documentElement.classList.add('vx-skip-landing');
         } catch (e) {}

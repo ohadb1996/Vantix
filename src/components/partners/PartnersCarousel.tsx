@@ -4,6 +4,7 @@ import { useRestaurants } from '../../hooks/useRestaurants'
 import { useAuth } from '../../context/AuthContext'
 import { useAuthSheet } from '../../context/AuthSheetContext'
 import { ROUTES } from '../../constants/app'
+import { shouldRequireLoginForMenu } from '../../utils/customerTier'
 import type { BusinessWithMenu } from '../../services/orderService'
 
 const CARD_WIDTH = 160
@@ -27,7 +28,7 @@ const BusinessCard = ({
     <Link
       to={menuPath}
       onClick={(event) => {
-        if (!isLoggedIn) {
+        if (shouldRequireLoginForMenu(isLoggedIn)) {
           event.preventDefault()
           onRequireAuth(menuPath)
         }

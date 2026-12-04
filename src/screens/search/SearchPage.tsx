@@ -12,6 +12,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { useRestaurantCategories } from '../../hooks/useRestaurantCategories'
 import { useBusinessLikes } from '../../hooks/useBusinessLikes'
 import { ROUTES } from '../../constants/app'
+import { shouldRequireLoginForMenu } from '../../utils/customerTier'
 import type { SearchFilterDef } from '../../constants/searchFilterDefs'
 import type { BusinessWithMenu } from '../../services/orderService'
 import {
@@ -201,7 +202,7 @@ export const SearchPage = () => {
         key={b.businessId}
         to={menuPath}
         onClick={(event) => {
-          if (!isLoggedIn) {
+          if (shouldRequireLoginForMenu(isLoggedIn)) {
             event.preventDefault()
             openAuthSheet('login', menuPath)
           }
