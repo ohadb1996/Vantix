@@ -1,4 +1,4 @@
-import { ChevronRight, UtensilsCrossed, History, Search, User } from 'lucide-react'
+import { ChevronRight, UtensilsCrossed, History, Search, User, Wallet } from 'lucide-react'
 import { Link, NavLink, useLocation, useMatch } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '../../context/AuthContext'
@@ -8,6 +8,7 @@ import { useScrolled } from '../../hooks/useScrolled'
 import { Logo } from '../branding/Logo'
 import { ROUTES } from '../../constants/app'
 import { ThemeToggle } from '../ui/ThemeToggle'
+import { isRegisteredCustomer } from '../../utils/customerTier'
 
 const NAV_LINKS = [
   { to: ROUTES.RESTAURANTS, label: 'מסעדות', end: false, icon: UtensilsCrossed },
@@ -40,7 +41,13 @@ export const MainNav = () => {
   const navTitle = isRestaurantMenu ? businessName || 'תפריט' : null
 
   const desktopNavLinks = user
-    ? [...NAV_LINKS, { to: ROUTES.PROFILE, label: 'פרופיל', end: true, icon: User }]
+    ? [
+        ...NAV_LINKS,
+        ...(isRegisteredCustomer(user)
+          ? [{ to: ROUTES.WALLET, label: 'הארנק שלי', end: false, icon: Wallet }]
+          : []),
+        { to: ROUTES.PROFILE, label: 'פרופיל', end: true, icon: User },
+      ]
     : NAV_LINKS
 
   const baseBorderBg = isRestaurantMenu

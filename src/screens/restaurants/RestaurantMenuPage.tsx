@@ -34,6 +34,7 @@ import { PopularDishesRow } from '../../components/menu/PopularDishesRow'
 import { PopularBadge } from '../../components/menu/PopularBadge'
 import { DietaryBadge } from '../../components/menu/DietaryBadge'
 import { CashbackBadge } from '../../components/menu/CashbackBadge'
+import { getCustomerCapabilities } from '../../utils/customerTier'
 import { useMenuItemStats } from '../../hooks/useMenuItemStats'
 import { getAppScrollRoot, useMainScrollPast, useLockAppScroll } from '../../hooks/useScrolled'
 import { incrementMenuItemOrderCounts } from '../../services/menuItemStats'
@@ -208,15 +209,20 @@ export const RestaurantMenuPage = () => {
       toast.info('העסק סגור כעת ולא מקבל הזמנות חדשות')
       return
     }
-    if (!user) {
-      toast.info('כדי להשלים הזמנה צריך להתחבר')
-      openAuthSheet('login', ROUTES.RESTAURANT_MENU(businessId))
+    // אורח ללא חשבון: ההזמנה דורשת חשבון (GUEST_CHECKOUT_ENABLED כבוי). מציעים הרשמה עם קאשבק.
+    if (!user || !getCustomerCapabilities(user).canOrder) {
+      toast.info(
+        cashbackPercent != null && cashbackPercent > 0
+          ? `כדי להשלים הזמנה צריך להתחבר. נרשמים וצוברים ${cashbackPercent}% קאשבק לארנק`
+          : 'כדי להשלים הזמנה צריך להתחבר',
+      )
+      openAuthSheet(user ? 'register' : 'login', ROUTES.RESTAURANT_MENU(businessId))
       return
     }
     void haptic.medium()
     setShowCartPanel(false)
     setShowCheckout(true)
-  }, [businessId, isOpenNow, user, toast, openAuthSheet])
+  }, [businessId, isOpenNow, user, toast, openAuthSheet, cashbackPercent])
 
   const [placing, setPlacing] = useState(false)
   const [showCheckout, setShowCheckout] = useState(false)

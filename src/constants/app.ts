@@ -26,6 +26,7 @@ export const ROUTES = {
   ORDER_TRACKING: (orderId: string) => `/orders/${orderId}`,
   ORDER_CRYPTO_PAY: (orderId: string) => `/orders/${orderId}/crypto-pay`,
   PROFILE: '/profile',
+  WALLET: '/wallet',
   AUTH_LOGIN: '/auth/login',
   AUTH_REGISTER: '/auth/register',
 } as const

@@ -1,13 +1,26 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { Home, UtensilsCrossed, History, User, Search } from 'lucide-react'
+import { Home, UtensilsCrossed, History, User, Search, Wallet } from 'lucide-react'
 import { ROUTES } from '../../constants/app'
 import { haptic } from '../../lib/native'
 import { useAuth } from '../../context/AuthContext'
+import { isRegisteredCustomer } from '../../utils/customerTier'
 
-const ALL_TABS = [
+type Tab = {
+  to: string
+  label: string
+  icon: typeof Home
+  end: boolean
+  /** מוצג רק לאורחים */
+  guestOnly: boolean
+  /** מוצג רק ללקוח רשום */
+  registeredOnly?: boolean
+}
+
+const ALL_TABS: Tab[] = [
   { to: ROUTES.HOME, label: 'בית', icon: Home, end: true, guestOnly: true },
   { to: ROUTES.RESTAURANTS, label: 'מסעדות', icon: UtensilsCrossed, end: false, guestOnly: false },
   { to: ROUTES.SEARCH, label: 'חיפוש', icon: Search, end: true, guestOnly: false },
+  { to: ROUTES.WALLET, label: 'ארנק', icon: Wallet, end: false, guestOnly: false, registeredOnly: true },
   { to: ROUTES.ORDERS, label: 'הזמנות', icon: History, end: false, guestOnly: false },
   { to: ROUTES.PROFILE, label: 'פרופיל', icon: User, end: false, guestOnly: false },
 ]
@@ -22,7 +35,9 @@ export function BottomTabBar() {
   const isRestaurantMenu = /^\/restaurants\/[^/]+$/.test(location.pathname)
   if (isRestaurantMenu) return null
 
-  const tabs = user ? ALL_TABS.filter((t) => !t.guestOnly) : ALL_TABS
+  const registered = isRegisteredCustomer(user)
+  // לקוח רשום: בלי "בית" ועם "ארנק". אורח: ללא "ארנק".
+  const tabs = ALL_TABS.filter((t) => (registered ? !t.guestOnly : !t.registeredOnly))
 
   return (
     <nav

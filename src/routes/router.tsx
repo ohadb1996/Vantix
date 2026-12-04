@@ -11,6 +11,8 @@ import { OrderHistoryPage } from '../screens/orders/OrderHistoryPage'
 import { OrderTrackingPage } from '../screens/orders/OrderTrackingPage'
 import { CryptoPaymentPage } from '../screens/orders/CryptoPaymentPage'
 import { ProfilePage } from '../screens/profile/ProfilePage'
+import { WalletPage } from '../screens/wallet/WalletPage'
+import { RegisteredGuard } from '../components/auth/RegisteredGuard'
 import { AuthSheetOpener } from '../components/auth/AuthSheetOpener'
 import { AuthGuard } from '../components/auth/AuthGuard'
 import { GuestOnlyGuard } from '../components/auth/GuestOnlyGuard'
@@ -84,6 +86,10 @@ export const router = createBrowserRouter([
       {
         path: 'profile',
         element: <AuthGuard><ProfilePage /></AuthGuard>,
+      },
+      {
+        path: 'wallet',
+        element: <RegisteredGuard><WalletPage /></RegisteredGuard>,
       },
       {
         path: '*',

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { User, History, MessageCircle, ChevronLeft, Palette, LogOut } from 'lucide-react'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { User, History, MessageCircle, ChevronLeft, Palette, LogOut, Wallet } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { ROUTES, SUPPORT_LINK } from '../../constants/app'
 import { ThemeToggle } from '../../components/ui/ThemeToggle'
@@ -9,7 +9,6 @@ import {
   PersonalDetailsSection,
   PaymentsSection,
 } from '../../components/profile/SavedProfileSections'
-import { WalletHistorySection } from '../../components/wallet/WalletHistorySection'
 
 export const ProfilePage = () => {
   const { user, logout } = useAuth()
@@ -21,12 +20,17 @@ export const ProfilePage = () => {
 
   useEffect(() => {
     const hash = location.hash.replace('#', '')
-    if (hash !== 'payments' && hash !== 'wallet') return
+    if (hash !== 'payments') return
     const timer = window.setTimeout(() => {
       document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 100)
     return () => window.clearTimeout(timer)
   }, [location.hash])
+
+  // קישורים ישנים /profile#wallet → מסך הארנק החדש
+  if (location.hash === '#wallet') {
+    return <Navigate to={ROUTES.WALLET} replace />
+  }
 
   if (!user) {
     return (
@@ -74,7 +78,21 @@ export const ProfilePage = () => {
 
       <PaymentsSection />
 
-      <WalletHistorySection />
+      <Link
+        to={ROUTES.WALLET}
+        className={`${cardClass} flex items-center justify-between gap-4 group`}
+      >
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl bg-vantix-cyan/10 p-2.5">
+            <Wallet className="h-5 w-5 text-vantix-cyan" />
+          </div>
+          <div className="text-right">
+            <p className="font-semibold text-vantix-fg">הארנק שלי</p>
+            <p className="text-sm text-vantix-fg-subtle">יתרה, קאשבק, הזמנות והטבות</p>
+          </div>
+        </div>
+        <ChevronLeft className="h-5 w-5 text-vantix-fg-subtle group-hover:text-vantix-cyan transition rotate-180" />
+      </Link>
 
       {/* ניווט: היסטוריית הזמנות */}
       <Link
