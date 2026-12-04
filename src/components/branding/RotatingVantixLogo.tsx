@@ -6,24 +6,28 @@ const LOGO_SIZE_CLASS = {
   compact: 'w-44 sm:w-40 md:w-32',
 } as const
 
-/** Standalone V mark (no wordmark) — light / dark. */
-const V_MARK = {
-  light: '/assets/whitevantixicon-square.png',
-  dark: '/assets/vantix-store-icon-512.png',
-} as const
-
 /** Combined lockup used by auth / legacy hero (V + wordmark in one file). */
 const COMBINED_LOCKUP = {
   light: '/assets/logo-white.jpeg',
   dark: '/assets/logo-dark.png',
 } as const
 
+/**
+ * Crops from the highest-res original lockup (`/assets/logo-white.jpeg`, same
+ * artwork as `vantix-logo-white-v1.webp`) with a true transparent background.
+ * The V is 344×326; the geometric wordmark is 768×144.
+ */
+const LANDING_V_MARK = '/assets/landing/vantix-v-mark.png'
+const LANDING_WORDMARK = '/assets/landing/vantix-wordmark.png'
+/** Tight V width / wordmark width in the original lockup (328 / 751). */
+const LANDING_V_WIDTH = '43.7%'
+
 type RotatingVantixLogoProps = {
   className?: string
   variant?: keyof typeof LOGO_SIZE_CLASS
   /**
    * Spin only the V symbol (same rotateY animation as MainNav / auth).
-   * The VANTIX wordmark underneath stays static. Use this on the landing hero card.
+   * The original VANTIX wordmark underneath stays static.
    */
   staticWordmark?: boolean
   alt?: string
@@ -40,16 +44,42 @@ export function RotatingVantixLogo({
 }: RotatingVantixLogoProps) {
   const logoImgClass = LOGO_SIZE_CLASS[variant]
   const label = alt ?? APP_DISPLAY_NAME
-  const lightSrc = staticWordmark ? V_MARK.light : COMBINED_LOCKUP.light
-  const darkSrc = staticWordmark ? V_MARK.dark : COMBINED_LOCKUP.dark
+
+  if (staticWordmark) {
+    return (
+      <div
+        className={`flex w-full flex-col items-center bg-transparent ${className}`}
+        style={{ perspective: '1000px' }}
+        role="img"
+        aria-label={label}
+      >
+        <motion.div
+          className="flex w-full items-center justify-center bg-transparent"
+          style={{ transformStyle: 'preserve-3d' }}
+          animate={{ rotateY: 360 }}
+          transition={rotateTransition}
+        >
+          <img
+            src={LANDING_V_MARK}
+            alt=""
+            className="h-auto bg-transparent object-contain"
+            style={{ width: LANDING_V_WIDTH }}
+            draggable={false}
+          />
+        </motion.div>
+        <img
+          src={LANDING_WORDMARK}
+          alt=""
+          aria-hidden="true"
+          className="mt-3 h-auto w-full bg-transparent object-contain sm:mt-4 dark:invert"
+          draggable={false}
+        />
+      </div>
+    )
+  }
 
   return (
-    <div
-      className={`flex flex-col items-center ${className}`}
-      style={{ perspective: '1000px' }}
-      role={staticWordmark ? 'img' : undefined}
-      aria-label={staticWordmark ? label : undefined}
-    >
+    <div className={`flex flex-col items-center ${className}`} style={{ perspective: '1000px' }}>
       <motion.div
         className="flex flex-col items-center"
         style={{ transformStyle: 'preserve-3d' }}
@@ -57,26 +87,18 @@ export function RotatingVantixLogo({
         transition={rotateTransition}
       >
         <img
-          src={lightSrc}
-          alt={staticWordmark ? '' : label}
+          src={COMBINED_LOCKUP.light}
+          alt={label}
           className={`${logoImgClass} rounded-2xl object-contain dark:hidden`}
           draggable={false}
         />
         <img
-          src={darkSrc}
-          alt={staticWordmark ? '' : label}
+          src={COMBINED_LOCKUP.dark}
+          alt={label}
           className={`hidden ${logoImgClass} rounded-2xl object-contain dark:block`}
           draggable={false}
         />
       </motion.div>
-      {staticWordmark ? (
-        <span
-          className="mt-3 font-display text-3xl font-extrabold tracking-tight text-vantix-fg sm:text-4xl"
-          aria-hidden="true"
-        >
-          VANTIX
-        </span>
-      ) : null}
     </div>
   )
 }
