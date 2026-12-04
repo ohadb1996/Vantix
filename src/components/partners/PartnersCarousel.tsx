@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useRestaurants } from '../../hooks/useRestaurants'
-import { ROUTES } from '../../constants/app'
+import { menuPathForListing } from '../../seo/businessSeo'
 import type { BusinessWithMenu } from '../../services/orderService'
 
 const CARD_WIDTH = 160
 const CARD_GAP = 12
 
-const BusinessCard = ({ business }: { business: BusinessWithMenu }) => {
+const BusinessCard = ({ business, listings }: { business: BusinessWithMenu; listings: BusinessWithMenu[] }) => {
   const [logoError, setLogoError] = useState(false)
   const showLogo = business.logoUrl && !logoError
-  const menuPath = ROUTES.RESTAURANT_MENU(business.businessId)
+  const menuPath = menuPathForListing(business, listings)
 
   return (
     <Link
@@ -111,7 +111,7 @@ export const PartnersCarousel = () => {
               }}
             >
               {allBusinesses.map((business, index) => (
-                <BusinessCard key={`${business.businessId}-${index}`} business={business} />
+                <BusinessCard key={`${business.businessId}-${index}`} business={business} listings={list} />
               ))}
             </div>
           )}

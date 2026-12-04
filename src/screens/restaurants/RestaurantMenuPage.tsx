@@ -19,6 +19,7 @@ import type { MenuItem } from '../../types/menu'
 import { isValidIsraeliPhone } from '../../utils/phone'
 import { ShoppingCart, Plus, Minus, Loader2, Check, ArrowRight, X, Pencil, Search, Truck, Store } from 'lucide-react'
 import { useMenu } from '../../hooks/useMenu'
+import { useMenuRoute } from '../../hooks/useMenuRoute'
 import { useWalletBalance } from '../../hooks/useWalletBalance'
 import { useCart, type CartLine, type CartSelectedOption } from '../../hooks/useCart'
 import { useHistoryBackClose } from '../../hooks/useHistoryBackClose'
@@ -149,8 +150,9 @@ function MenuItemRow({
 }
 
 export const RestaurantMenuPage = () => {
-  const { businessId } = useParams<{ businessId: string }>()
+  const { businessId: routeParam } = useParams<{ businessId: string }>()
   const navigate = useNavigate()
+  const { businessId, canonicalPath, isResolving, isMissing } = useMenuRoute(routeParam)
   const {
     menu,
     businessName,
@@ -159,8 +161,22 @@ export const RestaurantMenuPage = () => {
     businessMinDeliveryTotal,
     isOpenNow,
     cashbackPercent,
-    isLoading: loading,
+    isLoading: menuLoading,
   } = useMenu(businessId)
+  const loading = isResolving || menuLoading
+
+  useEffect(() => {
+    if (!canonicalPath || !routeParam) return
+    let current = `/restaurants/${routeParam}`
+    try {
+      current = `/restaurants/${decodeURIComponent(routeParam)}`
+    } catch {
+      /* keep the raw param */
+    }
+    if (canonicalPath !== current) {
+      navigate(canonicalPath, { replace: true })
+    }
+  }, [canonicalPath, routeParam, navigate])
   const { cart, addToCart, removeFromCart, updateLineOptions, clearCart, totalItems, totalPrice } = useCart(businessId, menu?.items ?? null)
   const { orderCounts, bumpLocalCounts } = useMenuItemStats(businessId)
   const compactStickyNav = useMainScrollPast(72)
@@ -216,7 +232,7 @@ export const RestaurantMenuPage = () => {
           ? `כדי להשלים הזמנה צריך להתחבר. נרשמים וצוברים ${cashbackPercent}% קאשבק לארנק`
           : 'כדי להשלים הזמנה צריך להתחבר',
       )
-      openAuthSheet(user ? 'register' : 'login', ROUTES.RESTAURANT_MENU(businessId))
+      openAuthSheet(user ? 'register' : 'login', canonicalPath ?? ROUTES.RESTAURANT_MENU(businessId))
       return
     }
     void haptic.medium()
@@ -886,8 +902,21 @@ export const RestaurantMenuPage = () => {
     }
   }
 
-  if (!businessId) return null
-  if (loading) {
+  if (isMissing) {
+    return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-800 text-center">
+        <p className="mb-4">העסק לא זמין כרגע.</p>
+        <button
+          type="button"
+          className="rounded-xl bg-amber-100 px-4 py-2 font-medium hover:bg-amber-200"
+          onClick={() => navigate(ROUTES.RESTAURANTS)}
+        >
+          חזרה לרשימת העסקים
+        </button>
+      </div>
+    )
+  }
+  if (!businessId || loading) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-24" aria-busy="true">
         <Loader2 className="h-10 w-10 animate-spin text-vantix-cyan" aria-hidden />
