@@ -94,9 +94,20 @@ export const PartnersCarousel = () => {
         className="relative overflow-hidden py-8 w-screen"
         style={{ marginLeft: 'calc(-50vw + 50%)', marginRight: 'calc(-50vw + 50%)' }}
       >
-        <div className="relative w-full overflow-hidden" style={{ minHeight: '160px' }}>
-          <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-24 bg-gradient-to-r from-vantix-surface via-vantix-surface/80 to-transparent" />
-          <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-24 bg-gradient-to-l from-vantix-surface via-vantix-surface/80 to-transparent" />
+        <div
+          className="relative w-full overflow-hidden"
+          style={{
+            minHeight: '160px',
+            // Fade cards into the real page background in both themes.
+            // A colored overlay (and Tailwind from-vantix-surface stops) can
+            // fall back to the default white --tw-gradient-from, which showed
+            // as bright white strips on the sides in dark mode.
+            WebkitMaskImage:
+              'linear-gradient(to right, transparent, #000 6rem, #000 calc(100% - 6rem), transparent)',
+            maskImage:
+              'linear-gradient(to right, transparent, #000 6rem, #000 calc(100% - 6rem), transparent)',
+          }}
+        >
 
           {isLoading ? (
             <div className="flex gap-3 justify-center py-4">

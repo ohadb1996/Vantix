@@ -46,6 +46,17 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     errorElement: <RouteErrorPage />,
     children: [
+      // Web "/" is the SEO landing. The previous in-app home (PartnersCarousel
+      // etc.) stays available at /home, which ROUTES.HOME points at. Native
+      // still also serves HomePage at the index route "/".
+      {
+        path: 'home',
+        element: (
+          <GuestOnlyGuard>
+            <HomePage />
+          </GuestOnlyGuard>
+        ),
+      },
       ...(isNative
         ? [
             {
