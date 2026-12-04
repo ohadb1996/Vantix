@@ -2,7 +2,9 @@
 
 ענפים: `feat/guest-checkout` ב-Vantix (לקוח) וב-maxDelivery-partners (`functions/`). לא מוזג ל-main ולא נפרס.
 
-## ⚠️ דחוף — כללי RTDB על `Orders` (הצעה, לא הוחל)
+## ⚠️ דחוף — כללי RTDB על `Orders`
+
+**עדכון:** התיקון מומש בענף partners `feat/guest-checkout` (קומיט `1e56592`, `database.rules.json` + `tests/rules/ordersCustomers.rules.test.mjs`), לא נפרס. כולל גם נעילת שדות ארנק ב-`Customers/$uid`. הטקסט למטה הוא ההצעה המקורית.
 
 מרגע ש-Anonymous Auth פעיל, **כל אחד** יכול לקבל `auth != null` בלחיצה. הכללים הנוכחיים (`database.rules.json` ב-partners):
 
