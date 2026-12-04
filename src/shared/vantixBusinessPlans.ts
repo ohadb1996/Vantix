@@ -150,11 +150,11 @@ export function menuProductsFeatureText(planId: VantixBusinessPlanId): string {
   }
 }
 
-/** טקסט קידום ה-SEO לעמוד העסק ב-Vantix: בסיסי ב-Basic, מורחב ב-Premium ו-VIP. */
+/** קידום SEO פנימי לעמוד העסק תחת שמו ב-Vantix (לא SEO בגוגל — עדיין לא הוחלט). */
 export const SEO_PROMOTION_TEXT: Record<VantixBusinessPlanId, string> = {
-  basic: 'קידום SEO בסיסי לעמוד העסק ב-Vantix',
-  premium: 'קידום SEO מורחב לעמוד העסק ב-Vantix',
-  vip: 'קידום SEO מורחב לעמוד העסק ב-Vantix',
+  basic: 'קידום SEO בסיסי לעמוד העסק תחת שמו ב-Vantix',
+  premium: 'קידום SEO מורחב לעמוד העסק תחת שמו ב-Vantix',
+  vip: 'קידום SEO מורחב לעמוד העסק תחת שמו ב-Vantix',
 }
 
 /**
@@ -171,14 +171,12 @@ export function featuresFor(planId: VantixBusinessPlanId): string[] {
         menuProductsFeatureText('premium'),
         SEO_PROMOTION_TEXT.premium,
         'התראות פוש בסיסיות ללקוחות הקצה',
-        'דוחות מכירות בסיסיים',
       ]
     case 'vip':
       return [
         processingFeeFeatureText('vip'),
         menuProductsFeatureText('vip'),
         SEO_PROMOTION_TEXT.vip,
-        'דוחות מלאים',
         'מיקום מועדף בחיפוש',
         'תמיכה בריבוי סניפים',
         'גישה לרשימת המועדפים של הלקוחות',
@@ -220,11 +218,10 @@ export const VANTIX_BUSINESS_COMPARISON_ROWS: PlanComparisonRow[] = [
   },
   {
     id: 'seo',
-    label: 'קידום SEO לעמוד העסק ב-Vantix',
+    label: 'SEO תחת שם העסק ב-Vantix',
     cells: { basic: 'בסיסי', premium: 'מורחב', vip: 'מורחב' },
   },
   { id: 'push', label: 'התראות פוש ללקוחות הקצה', cells: { basic: false, premium: 'בסיסיות', vip: true } },
-  { id: 'reports', label: 'דוחות מכירות', cells: { basic: false, premium: 'בסיסיים', vip: 'מלאים' } },
   { id: 'placement', label: 'מיקום מועדף בחיפוש', cells: { basic: false, premium: false, vip: true } },
   { id: 'branches', label: 'ריבוי סניפים', cells: { basic: false, premium: false, vip: true } },
   { id: 'favorites', label: 'גישה לרשימת המועדפים של הלקוחות', cells: { basic: false, premium: false, vip: true } },
@@ -234,7 +231,7 @@ export const VANTIX_BUSINESS_COMPARISON_ROWS: PlanComparisonRow[] = [
 export const VANTIX_BUSINESS_FAQ: { q: string; a: string }[] = [
   {
     q: 'מה כולל המנוי?',
-    a: 'המנוי מאפשר לך למכור ללקוחות הקצה של Vantix: תפריט משלך, קבלת הזמנות, סליקה וקידום SEO לעמוד העסק. ככל שהמסלול גבוה יותר העמלה נמוכה יותר ונפתחים עוד כלים.',
+    a: 'המנוי מאפשר לך למכור ללקוחות הקצה של Vantix: תפריט משלך, קבלת הזמנות, סליקה וקידום SEO לעמוד העסק תחת שמו ב-Vantix. ככל שהמסלול גבוה יותר העמלה נמוכה יותר ונפתחים עוד כלים.',
   },
   {
     q: 'כמה זה עולה, והאם המחירים כוללים מע״מ?',

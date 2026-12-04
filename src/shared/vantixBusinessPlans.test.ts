@@ -116,28 +116,29 @@ describe('features (draft data)', () => {
     expect(featuresFor('basic')).toEqual([
       'עמלת סליקה 4% לעסקה',
       'עד 40 מוצרים בתפריט',
-      'קידום SEO בסיסי לעמוד העסק ב-Vantix',
+      'קידום SEO בסיסי לעמוד העסק תחת שמו ב-Vantix',
     ])
     expect(featuresFor('premium')).toContain('עד 70 מוצרים בתפריט')
     expect(featuresFor('vip')).toContain('עד 120 מוצרים בתפריט')
     const premium = featuresFor('premium')
     expect(premium[0]).toBe('עמלת סליקה 3% לעסקה')
     expect(premium).toContain('התראות פוש בסיסיות ללקוחות הקצה')
-    expect(premium).toContain('דוחות מכירות בסיסיים')
+    expect(premium).not.toContain('דוחות מכירות בסיסיים')
     const vip = featuresFor('vip')
     expect(vip[0]).toBe('עמלת סליקה 2% לעסקה')
+    expect(vip).not.toContain('דוחות מלאים')
     expect(vip).toEqual(
-      expect.arrayContaining(['דוחות מלאים', 'מיקום מועדף בחיפוש', 'תמיכה בריבוי סניפים', 'גישה לרשימת המועדפים של הלקוחות']),
+      expect.arrayContaining(['מיקום מועדף בחיפוש', 'תמיכה בריבוי סניפים', 'גישה לרשימת המועדפים של הלקוחות']),
     )
     expect(vip.length).toBeGreaterThan(premium.length)
     expect(premium.length).toBeGreaterThan(featuresFor('basic').length)
   })
 
   it('SEO promotion: basic in Basic, extended in Premium and VIP', () => {
-    expect(featuresFor('basic')).toContain('קידום SEO בסיסי לעמוד העסק ב-Vantix')
-    expect(featuresFor('basic')).not.toContain('קידום SEO מורחב לעמוד העסק ב-Vantix')
-    expect(featuresFor('premium')).toContain('קידום SEO מורחב לעמוד העסק ב-Vantix')
-    expect(featuresFor('vip')).toContain('קידום SEO מורחב לעמוד העסק ב-Vantix')
+    expect(featuresFor('basic')).toContain('קידום SEO בסיסי לעמוד העסק תחת שמו ב-Vantix')
+    expect(featuresFor('basic')).not.toContain('קידום SEO מורחב לעמוד העסק תחת שמו ב-Vantix')
+    expect(featuresFor('premium')).toContain('קידום SEO מורחב לעמוד העסק תחת שמו ב-Vantix')
+    expect(featuresFor('vip')).toContain('קידום SEO מורחב לעמוד העסק תחת שמו ב-Vantix')
     expect(SEO_PROMOTION_TEXT.premium).toBe(SEO_PROMOTION_TEXT.vip)
   })
 })
@@ -145,14 +146,15 @@ describe('features (draft data)', () => {
 describe('comparison table', () => {
   it('has a cell for every tier in every row, and includes all brief features', () => {
     const ids = VANTIX_BUSINESS_COMPARISON_ROWS.map((r) => r.id)
-    expect(ids).toEqual(['fee', 'products', 'seo', 'push', 'reports', 'placement', 'branches', 'favorites'])
+    expect(ids).toEqual(['fee', 'products', 'seo', 'push', 'placement', 'branches', 'favorites'])
     for (const row of VANTIX_BUSINESS_COMPARISON_ROWS) {
       for (const plan of VANTIX_BUSINESS_PLAN_ORDER) expect(row.cells[plan]).toBeDefined()
     }
   })
 
-  it('SEO row: basic vs extended', () => {
+  it('SEO row: basic vs extended, under the business name inside Vantix', () => {
     const seo = VANTIX_BUSINESS_COMPARISON_ROWS.find((r) => r.id === 'seo')!
+    expect(seo.label).toBe('SEO תחת שם העסק ב-Vantix')
     expect(seo.cells).toEqual({ basic: 'בסיסי', premium: 'מורחב', vip: 'מורחב' })
   })
 
