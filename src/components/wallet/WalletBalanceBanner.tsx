@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useAuthSheet } from '../../context/AuthSheetContext'
 import { useWalletBalance } from '../../hooks/useWalletBalance'
 import { ROUTES } from '../../constants/app'
+import { isRegisteredCustomer } from '../../utils/customerTier'
 import { AnimatedWalletBalance } from './AnimatedWalletBalance'
 
 export function WalletBalanceBanner() {
@@ -20,11 +21,11 @@ export function WalletBalanceBanner() {
     )
   }
 
-  if (!user) {
+  if (!isRegisteredCustomer(user)) {
     return (
       <button
         type="button"
-        onClick={() => openAuthSheet('login', ROUTES.RESTAURANTS)}
+        onClick={() => openAuthSheet('register', ROUTES.WALLET)}
         className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-vantix-cyan/20 bg-vantix-surface-raised px-4 py-4 text-right shadow-sm transition hover:border-vantix-cyan/40 hover:shadow-md"
       >
         <div className="flex items-center gap-3">
@@ -33,7 +34,7 @@ export function WalletBalanceBanner() {
           </span>
           <div className="text-right">
             <p className="text-sm text-vantix-fg-muted">הארנק שלי</p>
-            <p className="font-semibold text-vantix-fg">התחברו לצפייה ביתרה</p>
+            <p className="font-semibold text-vantix-fg">הירשמו וצברו קאשבק לארנק</p>
           </div>
         </div>
         <ChevronLeft className="h-5 w-5 rotate-180 text-vantix-fg-subtle transition group-hover:text-vantix-cyan" />
@@ -41,13 +42,13 @@ export function WalletBalanceBanner() {
     )
   }
 
-  const displayReady = !balanceLoading && user
+  const displayReady = !balanceLoading
 
   return (
     <Link
-      to={`${ROUTES.PROFILE}#wallet`}
+      to={ROUTES.WALLET}
       className="group flex items-center justify-between gap-3 rounded-2xl border border-vantix-cyan/20 bg-vantix-surface-raised px-4 py-4 shadow-sm transition hover:border-vantix-cyan/40 hover:shadow-md"
-      aria-label="מעבר לארנק ואמצעי תשלום בפרופיל"
+      aria-label="מעבר לארנק שלי"
     >
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-vantix-cyan/10">
