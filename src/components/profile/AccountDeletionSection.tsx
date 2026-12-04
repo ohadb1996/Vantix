@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { ACCOUNT_DELETION_SLA_DAYS, SUPPORT_EMAIL } from '../../constants/accountDeletion'
+import { PUBLIC_APP_URL } from '../../constants/app'
 import { requestCustomerAccountDeletion } from '../../services/accountDeletionService'
 import { ProfileFormModal } from './ProfileFormModal'
 
@@ -61,6 +62,15 @@ export function AccountDeletionSection() {
         <Trash2 className="h-5 w-5" />
         מחיקת חשבון
       </button>
+
+      <p className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-vantix-fg-muted">
+        <a href={`${PUBLIC_APP_URL}/privacy`} target="_blank" rel="noopener noreferrer" className="underline">
+          מדיניות פרטיות
+        </a>
+        <a href={`${PUBLIC_APP_URL}/terms`} target="_blank" rel="noopener noreferrer" className="underline">
+          תנאי שימוש
+        </a>
+      </p>
 
       {phase !== 'idle' && (
         <ProfileFormModal
