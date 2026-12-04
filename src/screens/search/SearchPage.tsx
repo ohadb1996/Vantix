@@ -200,12 +200,7 @@ export const SearchPage = () => {
       <Link
         key={b.businessId}
         to={menuPath}
-        onClick={(event) => {
-          if (!isLoggedIn) {
-            event.preventDefault()
-            openAuthSheet('login', menuPath)
-          }
-        }}
+        onClick={() => void haptic.light()}
         className="block w-full min-w-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-vantix-cyan focus-visible:ring-offset-2 sm:rounded-3xl"
       >
         <RestaurantCard

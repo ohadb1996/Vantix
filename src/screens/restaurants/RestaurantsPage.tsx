@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { UtensilsCrossed } from 'lucide-react'
@@ -13,16 +14,19 @@ import { useReels } from '../../hooks/useReels'
 import { useRestaurantCategories } from '../../hooks/useRestaurantCategories'
 import { useBusinessLikes } from '../../hooks/useBusinessLikes'
 import { useCustomerRestaurantCatalog } from '../../hooks/useCustomerRestaurantCatalog'
+import { useAuth } from '../../context/AuthContext'
 import { useAuthSheet } from '../../context/AuthSheetContext'
 import { ROUTES } from '../../constants/app'
+import { isRegisteredCustomer } from '../../utils/customerTier'
 import {
   FAVORITES_CATEGORY_ID,
   FAVORITES_CATEGORY_NAME,
   RECOMMENDED_CATEGORY_ID,
   RECOMMENDED_CATEGORY_NAME,
+  isRepeatOrdersCategoryName,
 } from '../../services/restaurantCategories'
 import { filterBusinessesByStoreVertical, STORE_VERTICALS, type StoreVerticalId } from '../../constants/storeVerticals'
-import type { BusinessWithMenu } from '../../services/orderService'
+import { getMyOrders, type BusinessWithMenu } from '../../services/orderService'
 import { CategoryCarousel, type CategorySection } from '../../components/restaurants/CategoryCarousel'
 
 /** ערבוב Fisher–Yates — עותק חדש, לא משנה את המקור */
@@ -55,7 +59,22 @@ export const RestaurantsPage = () => {
   const [searchParams] = useSearchParams()
   const legacyQuery = searchParams.get('q')?.trim()
   const toast = useToast()
+  const { user } = useAuth()
   const { openAuthSheet } = useAuthSheet()
+  const isRegistered = isRegisteredCustomer(user)
+  const { data: myOrders } = useQuery({
+    queryKey: ['myOrders', user?.uid],
+    queryFn: () => getMyOrders(user!.uid),
+    enabled: isRegistered && !!user?.uid,
+    staleTime: 60 * 1000,
+  })
+  const orderedBusinessIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const order of myOrders ?? []) {
+      if (order.business_id) ids.add(order.business_id)
+    }
+    return ids
+  }, [myOrders])
   const [selectedVertical, setSelectedVertical] = useState<StoreVerticalId | null>(null)
   const { data: reels } = useReels()
   const { data: categories } = useRestaurantCategories()
@@ -137,9 +156,14 @@ export const RestaurantsPage = () => {
     }
 
     for (const cat of categories ?? []) {
+      const isRepeat = isRepeatOrdersCategoryName(cat.name)
+      // קטגוריית "הזמנות חוזרות" היא תווית אישית — לא מציגים אותה לאורח/אנונימי,
+      // ורק עסקים שהמשתמש הרשום באמת הזמין מהם.
+      if (isRepeat && (!isRegistered || orderedBusinessIds.size === 0)) continue
       const catBusinesses = cat.businessIds
         .map((id) => businessById.get(id))
         .filter((b): b is BusinessWithMenu => !!b)
+        .filter((b) => !isRepeat || orderedBusinessIds.has(b.businessId))
       if (catBusinesses.length === 0) continue
       sections.push({
         id: cat.id,
@@ -168,7 +192,7 @@ export const RestaurantsPage = () => {
     }
 
     return sections
-  }, [visibleBusinesses, categories, businessById, isLoggedIn, likedBusinessIds])
+  }, [visibleBusinesses, categories, businessById, isLoggedIn, likedBusinessIds, isRegistered, orderedBusinessIds])
 
   const handleLike = async (businessId: string) => {
     if (!isLoggedIn) {
@@ -190,12 +214,7 @@ export const RestaurantsPage = () => {
     <Link
       key={b.businessId}
       to={menuPath}
-      onClick={(event) => {
-        if (!isLoggedIn) {
-          event.preventDefault()
-          openAuthSheet('login', menuPath)
-        }
-      }}
+      onClick={() => void haptic.light()}
       className="block h-full w-[min(72vw,315px)] shrink-0 snap-start rounded-2xl px-1 py-2 outline-none focus-visible:ring-2 focus-visible:ring-vantix-cyan focus-visible:ring-offset-2 sm:w-[300px] sm:rounded-3xl"
     >
       <RestaurantCard

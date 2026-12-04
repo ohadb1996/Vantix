@@ -7,7 +7,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useAuthSheet } from '../../context/AuthSheetContext'
 import { LoginForm } from '../forms/LoginForm'
 import { SignUpForm } from '../forms/SignUpForm'
-import { RotatingAuthLogo } from './RotatingAuthLogo'
+import { RotatingVantixLogo } from '../branding/RotatingVantixLogo'
 
 const SHEET_CLOSE_DRAG_OFFSET = 120
 const SHEET_CLOSE_DRAG_VELOCITY = 700
@@ -99,8 +99,8 @@ export function AuthSheet() {
               </div>
 
               <div className="px-5 pt-2 sm:px-8 md:px-6">
-                <div className="vantix-soft-card mx-auto flex w-full max-w-[17rem] flex-col items-center p-4 sm:max-w-[15rem] sm:rounded-3xl sm:p-5 md:max-w-[12rem] md:rounded-2xl md:p-3">
-                  <RotatingAuthLogo variant="compact" />
+                <div className="mx-auto flex w-full max-w-[13rem] flex-col items-center bg-transparent px-2">
+                  <RotatingVantixLogo staticWordmark className="w-full" alt="Vantix" />
                 </div>
 
                 <div id="auth-sheet-title" className="mb-2 mt-4 text-center md:mt-3">

@@ -63,3 +63,8 @@ export const FAVORITES_CATEGORY_NAME = 'המועדפים שלי ❤️'
 /** מזהה וירטואלי לקרוסלת מסעדות שסומנו ע"י אדמין – לא נשמר ב-RTDB */
 export const RECOMMENDED_CATEGORY_ID = '__recommended__'
 export const RECOMMENDED_CATEGORY_NAME = 'המומלצות שלנו ⭐'
+
+/** קטגוריית אדמין בשם שמציג "הזמנות חוזרות" — אישית, לא לכל הגולשים. */
+export function isRepeatOrdersCategoryName(name: string): boolean {
+  return name.includes('הזמנות חוזרות')
+}
