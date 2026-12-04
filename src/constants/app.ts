@@ -27,6 +27,8 @@ export const ROUTES = {
   ORDER_CRYPTO_PAY: (orderId: string) => `/orders/${orderId}/crypto-pay`,
   PROFILE: '/profile',
   WALLET: '/wallet',
+  /** מנוי לבעלי עסקים שמוכרים ללקוחות Vantix. לא מקושר מהאפליקציה/דף הנחיתה. */
+  BUSINESS_SUBSCRIPTION: '/business/subscription',
   AUTH_LOGIN: '/auth/login',
   AUTH_REGISTER: '/auth/register',
 } as const

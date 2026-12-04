@@ -19,6 +19,7 @@ import { GuestOnlyGuard } from '../components/auth/GuestOnlyGuard'
 import { NotFoundPage } from '../screens/errors/NotFoundPage'
 import { RouteErrorPage } from '../screens/errors/RouteErrorPage'
 import { ROUTES } from '../constants/app'
+import { VantixBusinessSubscriptionPage } from '../screens/business/VantixBusinessSubscriptionPage'
 
 /**
  * "/" באתר (ווב): דף נחיתה עצמאי (SEO) מחוץ ל-AppLayout — בלי ניווט עליון/תחתון של האפליקציה.
@@ -96,6 +97,11 @@ export const router = createBrowserRouter([
         element: <NotFoundPage />,
       },
     ],
+  },
+  {
+    // מנוי "Vantix לעסקים" — דף עצמאי, לא מקושר מדף הנחיתה, noindex.
+    path: ROUTES.BUSINESS_SUBSCRIPTION,
+    element: <VantixBusinessSubscriptionPage />,
   },
   {
     path: '/auth/login',

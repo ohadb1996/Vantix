@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest'
+import {
+  VANTIX_BILLING_FREQUENCIES,
+  VANTIX_BILLING_FREQUENCY_IDS,
+  VANTIX_BUSINESS_MAX_MENU_PRODUCTS,
+  VANTIX_BUSINESS_PLANS,
+  VANTIX_BUSINESS_PLAN_ORDER,
+  SEO_PROMOTION_TEXT,
+  VANTIX_BUSINESS_COMPARISON_ROWS,
+  billingAmountFor,
+  discountBadgeFor,
+  featuresFor,
+  isVantixBillingFrequency,
+  isVantixBusinessPlanId,
+  menuProductsFeatureText,
+  monthlyPriceFor,
+  savingsFor,
+  savingsLabelFor,
+} from './vantixBusinessPlans'
+
+describe('vantixBusinessPlans catalog', () => {
+  it('has exactly three paid tiers and no free tier', () => {
+    expect(VANTIX_BUSINESS_PLAN_ORDER).toEqual(['basic', 'premium', 'vip'])
+    expect(Object.keys(VANTIX_BUSINESS_PLANS).sort()).toEqual(['basic', 'premium', 'vip'])
+    for (const id of VANTIX_BUSINESS_PLAN_ORDER) {
+      expect(VANTIX_BUSINESS_PLANS[id].monthlyPrice).toBeGreaterThan(0)
+    }
+    expect(isVantixBusinessPlanId('free')).toBe(false)
+  })
+
+  it('monthly prices are 30 / 75 / 150 (incl. VAT)', () => {
+    expect(VANTIX_BUSINESS_PLANS.basic.monthlyPrice).toBe(30)
+    expect(VANTIX_BUSINESS_PLANS.premium.monthlyPrice).toBe(75)
+    expect(VANTIX_BUSINESS_PLANS.vip.monthlyPrice).toBe(150)
+  })
+
+  it('billing periods: monthly / yearly -20% / two-year -25%', () => {
+    expect(VANTIX_BILLING_FREQUENCY_IDS).toEqual(['monthly', 'yearly', 'twoYear'])
+    expect(VANTIX_BILLING_FREQUENCIES.monthly).toMatchObject({ months: 1, discountPercent: 0, label: 'חודשי' })
+    expect(VANTIX_BILLING_FREQUENCIES.yearly).toMatchObject({ months: 12, discountPercent: 20, label: 'שנתי' })
+    expect(VANTIX_BILLING_FREQUENCIES.twoYear).toMatchObject({ months: 24, discountPercent: 25, label: 'דו שנתי' })
+    expect(discountBadgeFor('monthly')).toBeNull()
+    expect(discountBadgeFor('yearly')).toBe('חיסכון 20%')
+    expect(discountBadgeFor('twoYear')).toBe('חיסכון 25%')
+  })
+
+  it('type guards', () => {
+    expect(isVantixBillingFrequency('twoYear')).toBe(true)
+    expect(isVantixBillingFrequency('weekly')).toBe(false)
+    expect(isVantixBusinessPlanId(undefined)).toBe(false)
+  })
+})
+
+describe('pricing (same rounding/charging logic as partners subscriptionPlans)', () => {
+  // [plan, frequency, displayed monthly, charged upfront, saved over the period]
+  const table: [Parameters<typeof monthlyPriceFor>[0], Parameters<typeof monthlyPriceFor>[1], number, number, number][] = [
+    ['basic', 'monthly', 30, 30, 0],
+    ['basic', 'yearly', 24, 288, 72],
+    ['basic', 'twoYear', 23, 552, 168], // 22.5 → 23 (Math.round), כמו בפארטנרס
+    ['premium', 'monthly', 75, 75, 0],
+    ['premium', 'yearly', 60, 720, 180],
+    ['premium', 'twoYear', 56, 1344, 456], // 56.25 → 56
+    ['vip', 'monthly', 150, 150, 0],
+    ['vip', 'yearly', 120, 1440, 360],
+    ['vip', 'twoYear', 113, 2712, 888], // 112.5 → 113
+  ]
+
+  it.each(table)('%s / %s → ₪%s/mo, charged ₪%s, saves ₪%s', (plan, freq, monthly, charged, saved) => {
+    expect(monthlyPriceFor(plan, freq)).toBe(monthly)
+    expect(billingAmountFor(plan, freq)).toBe(charged)
+    expect(savingsFor(plan, freq)).toBe(saved)
+  })
+
+  it('charges the full period upfront = displayed monthly × months', () => {
+    for (const plan of VANTIX_BUSINESS_PLAN_ORDER) {
+      for (const f of VANTIX_BILLING_FREQUENCY_IDS) {
+        expect(billingAmountFor(plan, f)).toBe(monthlyPriceFor(plan, f) * VANTIX_BILLING_FREQUENCIES[f].months)
+      }
+    }
+  })
+
+  it('a longer period never costs more per month, and always saves', () => {
+    for (const plan of VANTIX_BUSINESS_PLAN_ORDER) {
+      expect(monthlyPriceFor(plan, 'yearly')).toBeLessThan(monthlyPriceFor(plan, 'monthly'))
+      expect(monthlyPriceFor(plan, 'twoYear')).toBeLessThanOrEqual(monthlyPriceFor(plan, 'yearly'))
+      expect(savingsFor(plan, 'twoYear')).toBeGreaterThan(savingsFor(plan, 'yearly'))
+    }
+  })
+
+  it('savings label: none for monthly, per-year / per-two-years otherwise', () => {
+    expect(savingsLabelFor('basic', 'monthly')).toBeNull()
+    expect(savingsLabelFor('premium', 'yearly')).toBe('חיסכון של ₪180 בשנה')
+    expect(savingsLabelFor('premium', 'twoYear')).toBe('חיסכון של ₪456 בשנתיים')
+    expect(savingsLabelFor('vip', 'twoYear')).toBe('חיסכון של ₪888 בשנתיים')
+  })
+})
+
+describe('features (draft data)', () => {
+  it('does not show product-count numbers until a constant is chosen', () => {
+    for (const id of VANTIX_BUSINESS_PLAN_ORDER) {
+      expect(VANTIX_BUSINESS_MAX_MENU_PRODUCTS[id]).toBeNull() // TODO(Ohad) placeholder
+      expect(menuProductsFeatureText(id)).not.toMatch(/\d/)
+    }
+  })
+
+  it('tier content follows the brief', () => {
+    expect(featuresFor('basic')).toEqual([
+      'עמלת סליקה מופחתת',
+      'מספר מוצרים מוגבל בתפריט',
+      'קידום SEO בסיסי לעמוד העסק ב-Vantix',
+    ])
+    const premium = featuresFor('premium')
+    expect(premium[0]).toBe('עמלת סליקה נמוכה יותר')
+    expect(premium).toContain('התראות פוש בסיסיות ללקוחות הקצה')
+    expect(premium).toContain('דוחות מכירות בסיסיים')
+    const vip = featuresFor('vip')
+    expect(vip[0]).toBe('העמלה הנמוכה ביותר על סליקה')
+    expect(vip).toEqual(
+      expect.arrayContaining(['דוחות מלאים', 'מיקום מועדף בחיפוש', 'תמיכה בריבוי סניפים', 'גישה לרשימת המועדפים של הלקוחות']),
+    )
+    expect(vip.length).toBeGreaterThan(premium.length)
+    expect(premium.length).toBeGreaterThan(featuresFor('basic').length)
+  })
+
+  it('SEO promotion: basic in Basic, extended in Premium and VIP', () => {
+    expect(featuresFor('basic')).toContain('קידום SEO בסיסי לעמוד העסק ב-Vantix')
+    expect(featuresFor('basic')).not.toContain('קידום SEO מורחב לעמוד העסק ב-Vantix')
+    expect(featuresFor('premium')).toContain('קידום SEO מורחב לעמוד העסק ב-Vantix')
+    expect(featuresFor('vip')).toContain('קידום SEO מורחב לעמוד העסק ב-Vantix')
+    expect(SEO_PROMOTION_TEXT.premium).toBe(SEO_PROMOTION_TEXT.vip)
+  })
+})
+
+describe('comparison table', () => {
+  it('has a cell for every tier in every row, and includes all brief features', () => {
+    const ids = VANTIX_BUSINESS_COMPARISON_ROWS.map((r) => r.id)
+    expect(ids).toEqual(['fee', 'products', 'seo', 'push', 'reports', 'placement', 'branches', 'favorites'])
+    for (const row of VANTIX_BUSINESS_COMPARISON_ROWS) {
+      for (const plan of VANTIX_BUSINESS_PLAN_ORDER) expect(row.cells[plan]).toBeDefined()
+    }
+  })
+
+  it('SEO row: basic vs extended', () => {
+    const seo = VANTIX_BUSINESS_COMPARISON_ROWS.find((r) => r.id === 'seo')!
+    expect(seo.cells).toEqual({ basic: 'בסיסי', premium: 'מורחב', vip: 'מורחב' })
+  })
+
+  it('no tier-exclusive feature leaks down: VIP-only rows are false for Basic/Premium', () => {
+    for (const id of ['placement', 'branches', 'favorites']) {
+      const row = VANTIX_BUSINESS_COMPARISON_ROWS.find((r) => r.id === id)!
+      expect(row.cells).toEqual({ basic: false, premium: false, vip: true })
+    }
+  })
+})
