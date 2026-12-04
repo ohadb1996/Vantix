@@ -11,9 +11,9 @@
  *   בעסקה אחת (`billingAmountFor`).
  * - הנחות: שנתי 20%, דו־שנתי 25%.
  *
- * מה עדיין טיוטה — הכול כאן, ומסומן TODO(Ohad): תוכן המסלולים (`FEATURES`),
- * מספרי מגבלת המוצרים (`maxMenuProducts`) ואחוזי עמלת הסליקה. עד שיוחלט — לא
- * מוצגים מספרים, רק ניסוח יחסי ("מופחתת" / "נמוכה יותר" / "הנמוכה ביותר").
+ * מה עדיין טיוטה — מסומן TODO(Ohad): ניסוח היתרונות ואחוזי עמלת הסליקה
+ * (מוצגים בניסוח יחסי: "מופחתת" / "נמוכה יותר" / "הנמוכה ביותר", בלי מספר).
+ * מגבלות המוצרים הוחלטו: Basic 40, Premium 70, VIP 120.
  */
 
 export type VantixBusinessPlanId = 'basic' | 'premium' | 'vip'
@@ -45,15 +45,13 @@ export const VANTIX_BUSINESS_PLAN_ORDER: VantixBusinessPlanId[] = ['basic', 'pre
 export const VANTIX_BUSINESS_POPULAR_PLAN: VantixBusinessPlanId = 'premium'
 
 /**
- * מגבלת מוצרים בתפריט לכל מסלול.
- * TODO(Ohad): placeholder — `null` = עדיין לא הוחלט, ולכן הכרטיס מציג ניסוח בלי
- * מספר. כשייקבע מספר, מכניסים אותו כאן (בלבד) והניסוח "עד X מוצרים בתפריט"
- * נבנה אוטומטית. `Infinity` = ללא הגבלה.
+ * מגבלת מוצרים בתפריט לכל מסלול. הניסוח "עד X מוצרים בתפריט" נבנה מכאן בלבד
+ * (`menuProductsFeatureText`), גם בכרטיסים וגם בטבלת ההשוואה. `Infinity` = ללא הגבלה.
  */
-export const VANTIX_BUSINESS_MAX_MENU_PRODUCTS: Record<VantixBusinessPlanId, number | null> = {
-  basic: null, // TODO(Ohad): מספר המוצרים המקסימלי ב-Basic
-  premium: null, // TODO(Ohad): מספר המוצרים המקסימלי ב-Premium
-  vip: null, // TODO(Ohad): מספר המוצרים המקסימלי ב-VIP (או Infinity)
+export const VANTIX_BUSINESS_MAX_MENU_PRODUCTS: Record<VantixBusinessPlanId, number> = {
+  basic: 40,
+  premium: 70,
+  vip: 120,
 }
 
 export interface VantixBusinessPlan {
@@ -196,9 +194,9 @@ export const VANTIX_BUSINESS_COMPARISON_ROWS: PlanComparisonRow[] = [
     id: 'products',
     label: 'מוצרים בתפריט',
     cells: {
-      basic: 'מוגבל',
-      premium: 'גדול יותר',
-      vip: 'הגבוה ביותר',
+      basic: menuProductsFeatureText('basic'),
+      premium: menuProductsFeatureText('premium'),
+      vip: menuProductsFeatureText('vip'),
     },
   },
   {

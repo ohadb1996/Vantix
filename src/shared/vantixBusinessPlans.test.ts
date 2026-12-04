@@ -96,19 +96,21 @@ describe('pricing (same rounding/charging logic as partners subscriptionPlans)',
 })
 
 describe('features (draft data)', () => {
-  it('does not show product-count numbers until a constant is chosen', () => {
-    for (const id of VANTIX_BUSINESS_PLAN_ORDER) {
-      expect(VANTIX_BUSINESS_MAX_MENU_PRODUCTS[id]).toBeNull() // TODO(Ohad) placeholder
-      expect(menuProductsFeatureText(id)).not.toMatch(/\d/)
-    }
+  it('product-count limits: Basic 40, Premium 70, VIP 120', () => {
+    expect(VANTIX_BUSINESS_MAX_MENU_PRODUCTS).toEqual({ basic: 40, premium: 70, vip: 120 })
+    expect(menuProductsFeatureText('basic')).toBe('עד 40 מוצרים בתפריט')
+    expect(menuProductsFeatureText('premium')).toBe('עד 70 מוצרים בתפריט')
+    expect(menuProductsFeatureText('vip')).toBe('עד 120 מוצרים בתפריט')
   })
 
   it('tier content follows the brief', () => {
     expect(featuresFor('basic')).toEqual([
       'עמלת סליקה מופחתת',
-      'מספר מוצרים מוגבל בתפריט',
+      'עד 40 מוצרים בתפריט',
       'קידום SEO בסיסי לעמוד העסק ב-Vantix',
     ])
+    expect(featuresFor('premium')).toContain('עד 70 מוצרים בתפריט')
+    expect(featuresFor('vip')).toContain('עד 120 מוצרים בתפריט')
     const premium = featuresFor('premium')
     expect(premium[0]).toBe('עמלת סליקה נמוכה יותר')
     expect(premium).toContain('התראות פוש בסיסיות ללקוחות הקצה')
@@ -143,6 +145,15 @@ describe('comparison table', () => {
   it('SEO row: basic vs extended', () => {
     const seo = VANTIX_BUSINESS_COMPARISON_ROWS.find((r) => r.id === 'seo')!
     expect(seo.cells).toEqual({ basic: 'בסיסי', premium: 'מורחב', vip: 'מורחב' })
+  })
+
+  it('products row uses the decided limits', () => {
+    const products = VANTIX_BUSINESS_COMPARISON_ROWS.find((r) => r.id === 'products')!
+    expect(products.cells).toEqual({
+      basic: 'עד 40 מוצרים בתפריט',
+      premium: 'עד 70 מוצרים בתפריט',
+      vip: 'עד 120 מוצרים בתפריט',
+    })
   })
 
   it('no tier-exclusive feature leaks down: VIP-only rows are false for Basic/Premium', () => {
