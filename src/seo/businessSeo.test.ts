@@ -79,10 +79,10 @@ describe('route resolve', () => {
     const listings = [komal, noLogo]
     const slug = assignMenuSlugs(listings).find((s) => s.businessId === komal.businessId)!.slug
     expect(resolveMenuRouteParam(slug, listings).businessId).toBe(komal.businessId)
-    expect(resolveMenuRouteParam(komal.businessId, listings).path).toBe(`/restaurants/${slug}`)
+    expect(resolveMenuRouteParam(komal.businessId, listings).path).toBe(`/restaurants/${slug}/`)
     expect(resolveMenuRouteParam('does-not-exist', listings).status).toBe('missing')
     expect(resolveMenuRouteParam(slug, undefined).status).toBe('loading')
-    expect(menuPathForListing(komal, listings)).toBe(`/restaurants/${slug}`)
+    expect(menuPathForListing(komal, listings)).toBe(`/restaurants/${slug}/`)
   })
 })
 
@@ -114,7 +114,7 @@ describe('head and prerender body', () => {
     expect(html).toContain('טאקו')
     expect(html).toContain(`href="${assigned.path}"`)
     expect(html).toContain('data-seo-prerender="menu"')
-    expect(html).toContain('href="/restaurants"')
+    expect(html).toContain('href="/restaurants/"')
     expect(html).not.toMatch(/AIza|apiKey/)
   })
 

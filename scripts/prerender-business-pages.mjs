@@ -132,7 +132,7 @@ function buildSitemap(origin, pages) {
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>${xmlEscape(`${origin}/restaurants`)}</loc>
+    <loc>${xmlEscape(`${origin}/restaurants/`)}</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>`

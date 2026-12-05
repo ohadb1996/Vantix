@@ -152,7 +152,7 @@ export function assignMenuSlugs(listings: ListingForSeo[]): AssignedSlug[] {
       slug = `${slug}-${slugifySegment(listing.businessId.slice(0, 6))}`
     }
     used.set(slug, listing.businessId)
-    const path = `${MENU_PATH_PREFIX}/${slug}`
+    const path = `${MENU_PATH_PREFIX}/${slug}/`
     assigned.push({
       businessId: listing.businessId,
       slug,
@@ -308,7 +308,7 @@ export function buildBusinessHead(
 }
 
 
-export const RESTAURANTS_INDEX_PATH = MENU_PATH_PREFIX
+export const RESTAURANTS_INDEX_PATH = `${MENU_PATH_PREFIX}/`
 export const RESTAURANTS_INDEX_URL = `${PUBLIC_APP_URL}${RESTAURANTS_INDEX_PATH}`
 
 export function uniqueCities(listings: ListingForSeo[]): string[] {
