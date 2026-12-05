@@ -8,13 +8,14 @@
  *
  * Pages are published (index,follow), with no draft banner.
  *
- * TODO(legal-entity): the owner has not yet provided these fields — do not invent
- * them, and do not render placeholders on the visible page:
- *   - legal name of the operator (שם משפטי של המפעיל)
- *   - company / VAT ID (ח.פ. או ע.מ.)
- *   - registered address (כתובת רשומה)
- * A specific numeric retention period is also pending; the visible pages use the
- * generic phrase "כל עוד החשבון פעיל וכנדרש על פי דין" until the owner confirms one.
+ * Operator details follow the Vantix Partners privacy/terms pages (owner confirmed
+ * 2026-12-05): show the Vantix brand only. Do not invent or display a legal name,
+ * company/VAT ID (ח.פ. / ע.מ.), or registered street address — the partners pages
+ * do not include those fields either. Contact: vantixsupport@gmail.com and
+ * phone 079-729-3919 (also WhatsApp https://wa.me/972797293919). Retention:
+ * profile while the account is active; payment records 3 years for payment and
+ * reporting; support messages 1 year. Account/data deletion within 30 days of
+ * a request by email, phone or WhatsApp.
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -37,6 +38,7 @@ function inline(text) {
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+?)([.,;:]?)(?=$|[\s)<])/g, (_m, pre, url, tail) => `${pre}<a href="${url}">${url}</a>${tail}`)
   s = s.replace(/(^|[\s(>])([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g, '$1<a href="mailto:$2">$2</a>')
+  s = s.replace(/079-729-3919/g, '<a href="tel:+972797293919" dir="ltr">079-729-3919</a>')
   return s
 }
 
