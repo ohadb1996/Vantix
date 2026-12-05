@@ -1,5 +1,5 @@
 import { ArrowRight, Smartphone } from 'lucide-react'
-import { APP_DISPLAY_NAME } from '../../constants/app'
+import { APP_DISPLAY_NAME, PUBLIC_APP_URL } from '../../constants/app'
 
 export const FooterCTA = () => {
   return (
@@ -33,15 +33,15 @@ export const FooterCTA = () => {
       <div className="mx-auto mt-4 flex w-full max-w-6xl flex-col-reverse gap-3 text-[11px] text-vantix-fg-muted sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:text-xs">
         <span>© {new Date().getFullYear()} {APP_DISPLAY_NAME}. כל הזכויות שמורות.</span>
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-          <button type="button" className="transition hover:text-vantix-cyan">
+          <a href={`${PUBLIC_APP_URL}/privacy`} className="transition hover:text-vantix-cyan">
             מדיניות פרטיות
-          </button>
-          <button type="button" className="transition hover:text-vantix-cyan">
+          </a>
+          <a href={`${PUBLIC_APP_URL}/terms`} className="transition hover:text-vantix-cyan">
             תנאי שימוש
-          </button>
-          <button type="button" className="transition hover:text-vantix-cyan">
+          </a>
+          <a href="mailto:vantixsupport@gmail.com" className="transition hover:text-vantix-cyan">
             צור קשר
-          </button>
+          </a>
         </div>
       </div>
     </footer>

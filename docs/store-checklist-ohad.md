@@ -112,3 +112,11 @@
 | Build ל-TestFlight / Play Internal | אישור מפורש להעלאה + סעיפים 1–3 |
 | טפסים ותמונות | סעיפים 6+7 |
 | שליחה לבדיקה | אוהד בלבד |
+
+## עדכון 5 בדצמבר 2026
+
+- פרטי המפעיל (שם משפטי, ח.פ./ע.מ., כתובת רשומה) **עדיין לא נמצאו** בדפי הפרטיות והתנאים של Vantix Partners (רק דוא״ל `vantixsupport@gmail.com` ושורת © Vantix). המציינים `[להשלמה]` נשארו.
+- ב-Apple Developer, היכולת **Push Notifications כבר מופעלת** על `com.vantix.app`. נשאר להעלות מפתח APNs ל-Firebase (ראו סעיף 3.5).
+- פרופיל `Vantix App Store` (`ALC476LQV6`) ותעודת Distribution `GSRSWQRL22` פעילים עד 26 בנובמבר 2027, 18:11 שעון ישראל.
+- נמצא keystore ייעודי בתיקיית הסודות של Vantix (תואם לטביעה שהוגשה לאיפוס). עדיין חסר אישור בקונסול של Play שהאיפוס אושר.
+- **Sign in with Apple:** האפליקציה מציעה התחברות עם Google גם ב-iOS. לפי הנחיית App Store 4.8 יידרש גם כפתור Sign in with Apple, או הסתרת Google ב-iOS. זה לא מומש.
