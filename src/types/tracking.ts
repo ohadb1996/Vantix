@@ -26,4 +26,6 @@ export interface BusinessLocationInfo {
   name: string
   address: string
   coordinates?: MapCoords | null
+  /** Place ID של העסק בגוגל (אופציונלי) – לבקשת ביקורת אחרי משלוח */
+  googlePlaceId?: string | null
 }

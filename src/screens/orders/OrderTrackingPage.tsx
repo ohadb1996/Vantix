@@ -5,7 +5,10 @@ import { useOrderTracking } from '../../hooks/useOrderTracking'
 import { OrderTrackingMap } from '../../components/orders/OrderTrackingMap'
 import { OrderCurrentStatusBar } from '../../components/orders/OrderCurrentStatusBar'
 import { OrderTrackingHero } from '../../components/orders/OrderTrackingHero'
+import { OrderGoogleReviewCard } from '../../components/orders/OrderGoogleReviewCard'
+import { resolveGoogleReviewRequest } from '../../utils/googleReview'
 import { ROUTES } from '../../constants/app'
+import { toCanonicalDeliveryStatus } from '../../constants/deliveryStatus'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../components/ui/Toast'
 
@@ -40,6 +43,11 @@ export function OrderTrackingPage() {
   }, [searchParams, setSearchParams, toast])
 
   const cancelled = order?.status === 'cancelled' || stepIndex < 0
+  const reviewUrl = resolveGoogleReviewRequest({
+    orderStatus: order?.status,
+    deliveryStatus: delivery?.status ? toCanonicalDeliveryStatus(delivery.status) : undefined,
+    placeId: business?.googlePlaceId,
+  })
   const showHero = isAwaitingBusinessConfirmation(order, delivery)
 
   if (!user) {
@@ -108,6 +116,12 @@ export function OrderTrackingPage() {
         )}
 
         <div className="flex-1" />
+
+        {reviewUrl && !loading && (
+          <div className="px-4 pb-[calc(9rem+env(safe-area-inset-bottom))] sm:px-6">
+            <OrderGoogleReviewCard reviewUrl={reviewUrl} businessName={business?.name} />
+          </div>
+        )}
       </div>
 
       <OrderCurrentStatusBar

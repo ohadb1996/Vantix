@@ -8,6 +8,7 @@ import { normalizeIsraeliPhone } from '../utils/phone'
 import type { Order, OrderCreate } from '../types/order'
 import type { BusinessMenu } from '../types/menu'
 import type { BusinessHours } from '../types/businessHours'
+import { GOOGLE_PLACE_ID_FIELD, normalizeGooglePlaceId } from '../utils/googleReview'
 import { getBusinessField, isBusinessHiddenFromVantix } from './businessFields'
 import { businessesFromListingsOrFallback } from './listingVisibility'
 import type { BusinessLocationInfo, CourierLocation, TrackedDelivery } from '../types/tracking'
@@ -227,6 +228,7 @@ export async function getBusinessLocation(businessId: string): Promise<BusinessL
     'business_city',
     'business_coordinates',
     'location',
+    GOOGLE_PLACE_ID_FIELD,
   ] as const
   const values = await Promise.all(fields.map((f) => getBusinessField(businessId, f)))
   const data = Object.fromEntries(fields.map((f, i) => [f, values[i]])) as Record<string, unknown>
@@ -246,6 +248,7 @@ export async function getBusinessLocation(businessId: string): Promise<BusinessL
       coords && typeof coords.lat === 'number' && typeof coords.lng === 'number'
         ? { lat: coords.lat, lng: coords.lng }
         : null,
+    googlePlaceId: normalizeGooglePlaceId(data[GOOGLE_PLACE_ID_FIELD]),
   }
 }
 
