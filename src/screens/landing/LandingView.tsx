@@ -148,34 +148,7 @@ export function LandingView({
             aria-hidden="true"
           />
           <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-14 pt-8 sm:px-8 sm:pb-20 sm:pt-12 lg:grid-cols-[1.15fr_0.85fr]">
-            <div className="text-center lg:text-right">
-              <p className="mb-3 inline-block rounded-full bg-orange-100 px-4 py-1 text-sm font-semibold text-orange-700 dark:bg-vantix-cyan/15 dark:text-vantix-cyan">
-                אפליקציית משלוחים · Vantix
-              </p>
-              <h1 className="text-3xl font-extrabold leading-tight text-vantix-fg sm:text-5xl sm:leading-[1.15]">
-                {LANDING_H1}
-              </h1>
-              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-vantix-fg-muted sm:text-lg lg:mx-0">
-                {LANDING_LEAD}
-              </p>
-
-              <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row lg:justify-start">
-                <Link to={CTA_GUEST_TO} className={btnPrimary}>
-                  {CTA_GUEST_LABEL}
-                </Link>
-                <Link to={CTA_REGISTERED_TO} className={btnSecondary}>
-                  {CTA_REGISTERED_LABEL}
-                </Link>
-              </div>
-              <p className="mx-auto mt-4 max-w-xl text-sm text-vantix-fg-muted lg:mx-0">{LANDING_GUEST_NOTE}</p>
-
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-                <StoreBadge kind="play" live={STORES_LIVE.play} href={PLAY_STORE_URL} />
-                <StoreBadge kind="app" live={STORES_LIVE.appStore} href={APP_STORE_URL} />
-              </div>
-            </div>
-
-            <div className="mx-auto w-full max-w-sm">
+            <div className="mx-auto w-full max-w-sm lg:mx-0">
               <div className="rounded-[2rem] border border-vantix-cyan/20 bg-vantix-surface-raised p-6 shadow-xl shadow-vantix-orange/20 dark:shadow-vantix">
                 <RotatingVantixLogo
                   staticWordmark
@@ -198,6 +171,32 @@ export function LandingView({
                   </li>
                 </ul>
               </div>
+            </div>
+
+            <div className="text-center lg:col-start-1 lg:text-right">
+              <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row lg:justify-start">
+                <Link to={CTA_GUEST_TO} className={btnPrimary}>
+                  {CTA_GUEST_LABEL}
+                </Link>
+                <Link to={CTA_REGISTERED_TO} className={btnSecondary}>
+                  {CTA_REGISTERED_LABEL}
+                </Link>
+              </div>
+              <p className="mx-auto mt-4 max-w-xl text-sm text-vantix-fg-muted lg:mx-0">{LANDING_GUEST_NOTE}</p>
+
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                <StoreBadge kind="play" live={STORES_LIVE.play} href={PLAY_STORE_URL} />
+                <StoreBadge kind="app" live={STORES_LIVE.appStore} href={APP_STORE_URL} />
+              </div>
+            </div>
+
+            <div className="text-center lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:text-right">
+              <h1 className="text-3xl font-extrabold leading-tight text-vantix-fg sm:text-5xl sm:leading-[1.15]">
+                {LANDING_H1}
+              </h1>
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-vantix-fg-muted sm:text-lg lg:mx-0">
+                {LANDING_LEAD}
+              </p>
             </div>
           </div>
         </section>

@@ -35,6 +35,16 @@ describe('landing SEO content', () => {
     expect(CTA_REGISTERED_TO).toBe('/auth/login')
   })
 
+  it('swaps the hero: logo card, then CTAs, then the h1 — and drops the pill badge', () => {
+    expect(html).not.toContain('אפליקציית משלוחים · Vantix')
+    const logoAt = html.indexOf('לוגו Vantix – משלוחי אוכל')
+    const ctaAt = html.indexOf(CTA_GUEST_LABEL)
+    const h1At = html.search(/<h1[ >]/)
+    expect(logoAt).toBeGreaterThan(-1)
+    expect(logoAt).toBeLessThan(ctaAt)
+    expect(ctaAt).toBeLessThan(h1At)
+  })
+
   it('store badges are "coming soon" and not links while listings are not live', () => {
     expect(html).not.toContain('play.google.com')
     expect(html).not.toContain('apps.apple.com')
