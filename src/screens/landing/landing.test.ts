@@ -77,7 +77,17 @@ describe('landing SEO content', () => {
     expect(html).toContain(PAYMENTS_TITLE)
     expect(html).toContain(PAYMENTS_LEAD)
     expect(html).toContain('קריפטו')
-    expect(html).toContain('ביטקוין או USDT')
+    expect(html).toContain('USDT ברשת TRC20 בלבד')
+    expect(html).not.toContain('ביטקוין')
     expect(html).toContain('id="payments"')
+  })
+
+  it('links to the published legal pages in the footer', () => {
+    expect(html).toContain('href="/privacy"')
+    expect(html).toContain('href="/terms"')
+    expect(html).toContain('href="/account-deletion"')
+    expect(html).toContain('מדיניות פרטיות')
+    expect(html).toContain('תנאי שימוש')
+    expect(html).toContain('מחיקת חשבון')
   })
 })

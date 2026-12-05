@@ -41,7 +41,7 @@ export const LANDING_GUEST_NOTE =
 /** בלוק תשלומים בדף הנחיתה — תוויות האייקונים מגיעות מ-CHECKOUT_PAYMENT_OPTIONS. */
 export const PAYMENTS_TITLE = 'מגוון דרכי תשלום – גם בקריפטו'
 export const PAYMENTS_LEAD =
-  'משלמים בכרטיס אשראי, במזומן, מיתרת הארנק, ב-Google Pay או ב-Apple Pay. אפשר גם לקנות בקריפטו – ביטקוין או USDT.'
+  'משלמים בכרטיס אשראי, במזומן, מיתרת הארנק, ב-Google Pay או ב-Apple Pay. אפשר גם לקנות בקריפטו – USDT ברשת TRC20 בלבד.'
 
 export const HOW_IT_WORKS = [
   {
@@ -119,7 +119,7 @@ export const FAQ = [
   },
   {
     q: 'באילו אמצעי תשלום אפשר לשלם ב-Vantix?',
-    a: 'אפשר לשלם בכרטיס אשראי, במזומן, מיתרת הארנק, ב-Google Pay או ב-Apple Pay, וגם בקריפטו – ביטקוין או USDT.',
+    a: 'אפשר לשלם בכרטיס אשראי, במזומן, מיתרת הארנק, ב-Google Pay או ב-Apple Pay, וגם בקריפטו – USDT ברשת TRC20 בלבד.',
   },
   {
     q: 'איך יוצרים קשר עם התמיכה?',

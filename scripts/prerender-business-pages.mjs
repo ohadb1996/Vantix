@@ -135,6 +135,24 @@ function buildSitemap(origin, pages) {
     <loc>${xmlEscape(`${origin}/restaurants/`)}</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>${xmlEscape(`${origin}/privacy`)}</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>${xmlEscape(`${origin}/terms`)}</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>${xmlEscape(`${origin}/account-deletion`)}</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>`
   const items = pages.map((page) => {
     const last = page.lastmod ? `\n    <lastmod>${xmlEscape(page.lastmod)}</lastmod>` : ''

@@ -338,9 +338,20 @@ export function LandingView({
       <footer className="border-t border-vantix-line/10 bg-vantix-surface-muted">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-vantix-fg-muted sm:flex-row sm:px-8">
           <span>© Vantix. כל הזכויות שמורות.</span>
-          <a href={`mailto:${LANDING_CONTACT_EMAIL}`} className="font-semibold text-vantix-fg underline-offset-2 hover:underline">
-            {LANDING_CONTACT_EMAIL}
-          </a>
+          <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <a href="/privacy" className="font-semibold text-vantix-fg underline-offset-2 hover:underline">
+              מדיניות פרטיות
+            </a>
+            <a href="/terms" className="font-semibold text-vantix-fg underline-offset-2 hover:underline">
+              תנאי שימוש
+            </a>
+            <a href="/account-deletion" className="font-semibold text-vantix-fg underline-offset-2 hover:underline">
+              מחיקת חשבון
+            </a>
+            <a href={`mailto:${LANDING_CONTACT_EMAIL}`} className="font-semibold text-vantix-fg underline-offset-2 hover:underline">
+              {LANDING_CONTACT_EMAIL}
+            </a>
+          </nav>
         </div>
       </footer>
     </div>

@@ -7,7 +7,7 @@
     "bump": "node scripts/bump-version.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/prerender-landing.mjs && node scripts/prerender-business-pages.mjs",
+    "build": "tsc -b && node scripts/build-legal-pages.mjs && vite build && node scripts/prerender-landing.mjs && node scripts/prerender-business-pages.mjs && node scripts/build-legal-pages.mjs",
     "lint": "eslint .",
     "test": "vitest run",
     "preview": "vite preview",
