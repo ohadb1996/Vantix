@@ -58,6 +58,8 @@ export function Field({
   type = 'text',
   inputMode,
   optional,
+  hideRequirementHint,
+  labelClassName,
   disabled,
   id,
   name,
@@ -72,6 +74,9 @@ export function Field({
   type?: string
   inputMode?: 'text' | 'numeric' | 'tel'
   optional?: boolean
+  /** הסתרת "*" / "(אופציונלי)" ליד התווית */
+  hideRequirementHint?: boolean
+  labelClassName?: string
   disabled?: boolean
   id?: string
   name?: string
@@ -81,9 +86,9 @@ export function Field({
   const inputId = id ?? name
   return (
     <div>
-      <label htmlFor={inputId} className="mb-1 block text-sm font-medium text-vantix-fg">
+      <label htmlFor={inputId} className={`mb-1 block text-sm font-medium leading-5 text-vantix-fg ${labelClassName ?? ''}`}>
         {label}
-        {optional ? <span className="text-vantix-fg-subtle"> (אופציונלי)</span> : ' *'}
+        {!hideRequirementHint && (optional ? <span className="text-vantix-fg-subtle"> (אופציונלי)</span> : ' *')}
       </label>
       <input
         id={inputId}

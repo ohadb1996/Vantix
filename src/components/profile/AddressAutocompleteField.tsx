@@ -41,12 +41,10 @@ export function AddressAutocompleteField({
   value = '',
   onSelect,
   error,
-  required = true,
 }: {
   value?: string
   onSelect: (result: AddressResult) => void
   error?: string
-  required?: boolean
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const autocompleteRef = useRef<unknown>(null)
@@ -118,9 +116,8 @@ export function AddressAutocompleteField({
 
   return (
     <div className="space-y-1.5">
-      <label className="mb-1 block text-sm font-medium text-vantix-fg">
+      <label className="mb-1 block text-sm font-medium leading-5 text-vantix-fg">
         כתובת מלאה
-        {required ? ' *' : <span className="text-vantix-fg-subtle"> (אופציונלי)</span>}
       </label>
       <div className="relative">
         <MapPin className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-vantix-cyan/80" />
