@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { BusinessMenuSeoView } from './BusinessMenuSeoView'
+import { RestaurantsIndexSeoView } from './RestaurantsIndexSeoView'
 import {
   assignMenuSlugs,
   baseMenuSlug,
@@ -13,6 +14,9 @@ import {
   menuPathForListing,
   resolveMenuRouteParam,
   slugifySegment,
+  buildRestaurantsIndexHead,
+  restaurantsIndexDescription,
+  RESTAURANTS_INDEX_URL,
   type ListingForSeo,
 } from './businessSeo'
 
@@ -110,6 +114,7 @@ describe('head and prerender body', () => {
     expect(html).toContain('טאקו')
     expect(html).toContain(`href="${assigned.path}"`)
     expect(html).toContain('data-seo-prerender="menu"')
+    expect(html).toContain('href="/restaurants"')
     expect(html).not.toMatch(/AIza|apiKey/)
   })
 
@@ -121,5 +126,47 @@ describe('head and prerender body', () => {
     }
     const assigned = assignMenuSlugs([shop])[0]
     expect(buildRestaurantJsonLd(shop, assigned, 'https://example.com/l.webp')['@type']).toBe('GroceryStore')
+  })
+})
+
+describe('restaurants index', () => {
+  it('emits a CollectionPage with ItemList, canonical /restaurants, and city groups', () => {
+    const herzliya: ListingForSeo = {
+      ...komal,
+      businessId: 'shop123aaaaaaaaaaaaaaaaaaaaaa',
+      businessName: 'שדות בית לפירות וירקות',
+      pickupAddress: 'רחוב הפרסה 7 הרצליה',
+      businessType: 'מכולת / סופרמרקט',
+    }
+    const slugs = assignMenuSlugs([komal, herzliya])
+    const assignedById = new Map(slugs.map((s) => [s.businessId, s]))
+    const image = 'https://vantix.web.app/assets/landing/vantix-og-1200x630-v1.jpg'
+    const head = buildRestaurantsIndexHead([komal, herzliya], assignedById, image)
+    expect(head).toContain(`<link rel="canonical" href="${RESTAURANTS_INDEX_URL}" />`)
+    expect(head).toContain('מסעדות ומשלוחי אוכל')
+    expect(restaurantsIndexDescription([komal, herzliya])).toContain('פתח תקווה')
+    expect(restaurantsIndexDescription([komal, herzliya])).toContain('הרצליה')
+
+    const m = head.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
+    const ld = JSON.parse(m![1])
+    expect(ld['@type']).toBe('CollectionPage')
+    expect(ld.mainEntity['@type']).toBe('ItemList')
+    expect(ld.mainEntity.itemListElement).toHaveLength(2)
+    expect(JSON.stringify(ld)).not.toMatch(/aggregateRating|ratingValue|telephone/)
+
+    const html = renderToStaticMarkup(
+      createElement(RestaurantsIndexSeoView, {
+        items: [
+          { listing: komal, assigned: assignedById.get(komal.businessId)!, imageUrl: image },
+          { listing: herzliya, assigned: assignedById.get(herzliya.businessId)!, imageUrl: image },
+        ],
+      }),
+    )
+    expect(html).toContain('<h1')
+    expect(html).toContain('פתח תקווה')
+    expect(html).toContain('הרצליה')
+    expect(html).toContain('קומל פתח תקווה')
+    expect(html).toContain(`href="${assignedById.get(komal.businessId)!.path}"`)
+    expect(html).toContain('data-seo-prerender="restaurants"')
   })
 })

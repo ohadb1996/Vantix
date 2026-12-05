@@ -1,5 +1,5 @@
 /**
- * SEO לדפי התפריט הציבוריים (/restaurants/<slug>).
+ * SEO לדפי התפריט הציבוריים (/restaurants/<slug>) ולרשימת העסקים (/restaurants).
  * דף גוגל = אותו נתיב תפריט שהלקוח רואה באפליקציה, לא דף שיווקי נפרד.
  * רק עסק שמפורסם ב-VantixListings ויש לו לוגו מקבל HTML סטטי ומקום במפת האתר.
  */
@@ -299,6 +299,101 @@ export function buildBusinessHead(
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:image" content="${esc(imageUrl)}" />`,
     `<meta property="og:image:alt" content="${esc(listing.businessName)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${esc(title)}" />`,
+    `<meta name="twitter:description" content="${esc(description)}" />`,
+    `<meta name="twitter:image" content="${esc(imageUrl)}" />`,
+    `<script type="application/ld+json">${jsonLd}</script>`,
+  ].join('\n    ')
+}
+
+
+export const RESTAURANTS_INDEX_PATH = MENU_PATH_PREFIX
+export const RESTAURANTS_INDEX_URL = `${PUBLIC_APP_URL}${RESTAURANTS_INDEX_PATH}`
+
+export function uniqueCities(listings: ListingForSeo[]): string[] {
+  const seen = new Set<string>()
+  const cities: string[] = []
+  for (const listing of listings) {
+    const city = cityFromAddress(listing.pickupAddress)
+    if (!city || seen.has(city)) continue
+    seen.add(city)
+    cities.push(city)
+  }
+  return cities
+}
+
+export function restaurantsIndexTitle(): string {
+  return `מסעדות ומשלוחי אוכל | ${APP_DISPLAY_NAME}`
+}
+
+export function restaurantsIndexDescription(listings: ListingForSeo[]): string {
+  const cities = uniqueCities(listings)
+  const place =
+    cities.length === 1
+      ? ` ב${cities[0]}`
+      : cities.length === 2
+        ? ` ב${cities[0]} וב${cities[1]}`
+        : cities.length > 2
+          ? ` ב${cities.slice(0, -1).join(', ')} וב${cities[cities.length - 1]}`
+          : ''
+  const text = `עיינו במסעדות ובתי עסק${place} ב-${APP_DISPLAY_NAME}, פתחו תפריטים והזמינו משלוחי אוכל עד הבית.`
+  return text.length <= 170 ? text : `${text.slice(0, 167)}...`
+}
+
+export function buildRestaurantsIndexJsonLd(
+  listings: ListingForSeo[],
+  assignedById: Map<string, AssignedSlug>,
+): Record<string, unknown> {
+  const elements = listings
+    .map((listing, i) => {
+      const assigned = assignedById.get(listing.businessId)
+      if (!assigned) return null
+      return {
+        '@type': 'ListItem',
+        position: i + 1,
+        name: listing.businessName,
+        url: assigned.url,
+      }
+    })
+    .filter(Boolean)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${RESTAURANTS_INDEX_URL}#page`,
+    name: restaurantsIndexTitle(),
+    url: RESTAURANTS_INDEX_URL,
+    inLanguage: 'he',
+    isPartOf: { '@type': 'WebSite', name: APP_DISPLAY_NAME, url: `${PUBLIC_APP_URL}/` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: elements,
+    },
+  }
+}
+
+export function buildRestaurantsIndexHead(
+  listings: ListingForSeo[],
+  assignedById: Map<string, AssignedSlug>,
+  imageUrl: string,
+): string {
+  const title = restaurantsIndexTitle()
+  const description = restaurantsIndexDescription(listings)
+  const jsonLd = JSON.stringify(buildRestaurantsIndexJsonLd(listings, assignedById)).replace(/</g, '\\u003c')
+  const esc = escapeHtmlAttr
+  return [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(description)}" />`,
+    `<meta name="robots" content="index, follow, max-image-preview:large" />`,
+    `<link rel="canonical" href="${esc(RESTAURANTS_INDEX_URL)}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:url" content="${esc(RESTAURANTS_INDEX_URL)}" />`,
+    `<meta property="og:site_name" content="${APP_DISPLAY_NAME}" />`,
+    `<meta property="og:locale" content="he_IL" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(description)}" />`,
+    `<meta property="og:image" content="${esc(imageUrl)}" />`,
+    `<meta property="og:image:alt" content="${esc(title)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,

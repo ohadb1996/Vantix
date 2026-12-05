@@ -46,10 +46,11 @@ HTML סטטי ב־`/restaurants/<slug>/index.html`, בתוך `#root` בלבד (�
 
 ## מפת האתר ו־Search Console
 
-- `robots.txt` כבר מאפשר את `/restaurants` ומפנה ל־`https://vantix.web.app/sitemap.xml`.
-- המפה כיום כוללת רק את דף הבית. אחרי הפריסה היא תכלול גם את דפי התפריט.
-- בחשבון Search Console המחובר יש כרגע רק את `vantixpartner.com`. האתר `https://vantix.web.app/` עדיין לא מאומת.
-- אוהד צריך לאמת את האתר (קובץ HTML, כפי שכבר ביקשנו) ואז לשלוח את מפת האתר. גוגל יכול לקחת ימים עד שבועות להציג את הדפים, ואין הבטחה שהלוגו יופיע ליד כל תוצאה; הוא כן ישמש לתצוגת התמונה, ל־JSON-LD ולשיתוף.
+- `robots.txt` מאפשר את `/restaurants` וחוסם `/auth/`, `/orders`, `/profile` ו־`/wallet`, ומפנה ל־`https://vantix.web.app/sitemap.xml`.
+- מפת האתר כוללת את דף הבית, את `/restaurants` (רשימה לפי עיר) ואת דפי התפריט עם לוגו.
+- ב־Search Console נוספה הנכס `https://vantix.web.app/` (URL-prefix) אבל הוא עדיין לא מאומת (`siteUnverifiedUser`). אי אפשר לאמת דרך ה-API.
+- כדי לאמת: Search Console → הוספת נכס `https://vantix.web.app/` → שיטת תג HTML → לשלוח לנו את ערך `google-site-verification`. נוסיף אותו ונפרוס. אם אותו חשבון גוגל הוא גם בעלים של פרויקט Firebase `maxdeliveries`, אפשר לנסות אימות דרך שיטת Google / Firebase.
+- אחרי האימות נשלח את מפת האתר ונבדוק את הדפים ב-URL Inspection. גוגל יכול לקחת ימים עד שבועות להציג את הדפים, ואין הבטחה שהלוגו יופיע ליד כל תוצאה; הוא כן ישמש לתצוגת התמונה, ל־JSON-LD ולשיתוף.
 
 ## עלות
 

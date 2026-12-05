@@ -3,5 +3,6 @@ Allow: /
 Disallow: /auth/
 Disallow: /orders
 Disallow: /profile
+Disallow: /wallet
 
 Sitemap: https://vantix.web.app/sitemap.xml

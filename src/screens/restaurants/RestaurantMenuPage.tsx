@@ -1612,7 +1612,7 @@ export const RestaurantMenuPage = () => {
                 cashbackPercent={cashbackPercent}
                 onLoginClick={() => {
                   closeCheckout()
-                  openAuthSheet('login', ROUTES.RESTAURANT_MENU(businessId))
+                  openAuthSheet('login', canonicalPath ?? ROUTES.RESTAURANT_MENU(businessId))
                 }}
               />
             ) : (

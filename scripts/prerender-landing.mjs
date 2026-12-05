@@ -54,10 +54,15 @@ try {
       .replace(/^\s*<meta property="og:[^>]*>\n?/gm, '')
       .replace(/^\s*<meta name="twitter:[^>]*>\n?/gm, '')
 
-  // dist/app.html — מעטפת SPA לשאר הנתיבים: בלי canonical/og:url שמצביעים על "/".
+  // dist/app.html — מעטפת SPA לשאר הנתיבים: בלי canonical/og:url שמצביעים על "/",
+  // ועם noindex כדי שדפים דקים (ארנק, חיפוש, 404) לא ייכנסו לאינדקס.
   const appShell = shell
     .replace(/^\s*<link rel="canonical"[^>]*>\n?/m, '')
     .replace(/^\s*<meta property="og:url"[^>]*>\n?/m, '')
+    .replace(
+      '<meta name="application-name" content="Vantix" />',
+      '<meta name="application-name" content="Vantix" />\n    <meta name="robots" content="noindex, follow" />',
+    )
   writeFileSync(distApp, appShell)
 
   // dist/index.html — דף הנחיתה.

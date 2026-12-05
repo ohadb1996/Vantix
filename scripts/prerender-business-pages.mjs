@@ -5,7 +5,7 @@
  *  - כותב HTML סטטי רק לעסק מפורסם עם לוגו, בתוך #root (החלפה מדויקת של
  *    '<div id="root"></div>', בלי regex לא-חמדן שעלול להשאיר תוכן אחרי #root).
  *  - React מחליף את התוכן בתפריט החי באותו נתיב.
- *  - מעדכן את dist/sitemap.xml.
+ *  - כותב גם את /restaurants/index.html (רשימה לפי עיר) ומעדכן את dist/sitemap.xml.
  */
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -17,6 +17,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const distApp = join(root, 'dist', 'app.html')
 const distSitemap = join(root, 'dist', 'sitemap.xml')
 const ROOT_PLACEHOLDER = '<div id="root"></div>'
+
+function assertFilledRoot(html, label) {
+  if (!html.includes('<div id="root">') || html.includes(ROOT_PLACEHOLDER)) {
+    throw new Error(`prerender-business-pages: refused to write ${label} without a single filled #root`)
+  }
+  const afterRoot = html.split('<div id="root">')[1] ?? ''
+  // Vite may put the module script in <head> or after #root in <body>.
+  if (!/<\/div>\s*(?:<script\b[\s\S]*?<\/script>\s*|<link\b[^>]*>\s*)*<\/body>\s*<\/html>\s*$/i.test(afterRoot)) {
+    throw new Error(`prerender-business-pages: unexpected markup after #root for ${label}`)
+  }
+}
+
 
 if (!existsSync(distApp)) {
   console.error('prerender-business-pages: dist/app.html not found — run prerender-landing first')
@@ -59,6 +71,7 @@ function stripSeo(src) {
   return src
     .replace(/^\s*<title>[^<]*<\/title>\n?/m, '')
     .replace(/^\s*<meta name="description"[^>]*>\n?/m, '')
+    .replace(/^\s*<meta name="robots"[^>]*>\n?/m, '')
     .replace(/^\s*<link rel="canonical"[^>]*>\n?/m, '')
     .replace(/^\s*<meta property="og:[^>]*>\n?/gm, '')
     .replace(/^\s*<meta name="twitter:[^>]*>\n?/gm, '')
@@ -117,6 +130,11 @@ function buildSitemap(origin, pages) {
     <loc>${xmlEscape(`${origin}/`)}</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>${xmlEscape(`${origin}/restaurants`)}</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>`
   const items = pages.map((page) => {
     const last = page.lastmod ? `\n    <lastmod>${xmlEscape(page.lastmod)}</lastmod>` : ''
@@ -143,12 +161,14 @@ const server = await createServer({
 })
 
 try {
-  const [{ renderToStaticMarkup }, React, view, seo, app] = await Promise.all([
+  const [{ renderToStaticMarkup }, React, view, indexView, seo, app, landing] = await Promise.all([
     import('react-dom/server'),
     import('react'),
     server.ssrLoadModule('/src/seo/BusinessMenuSeoView.tsx'),
+    server.ssrLoadModule('/src/seo/RestaurantsIndexSeoView.tsx'),
     server.ssrLoadModule('/src/seo/businessSeo.ts'),
     server.ssrLoadModule('/src/constants/app.ts'),
+    server.ssrLoadModule('/src/screens/landing/landingContent.ts'),
   ])
 
   const databaseUrl = databaseUrlFromProdConfig()
@@ -159,6 +179,7 @@ try {
   const indexable = visible.filter((item) => seo.isSeoIndexableListing(item))
 
   const sitemapPages = []
+  const indexItems = []
   for (const listing of indexable) {
     const assigned = slugs.find((s) => s.businessId === listing.businessId)
     if (!assigned) continue
@@ -173,23 +194,35 @@ try {
       ROOT_PLACEHOLDER,
       `<div id="root">${body}</div>`,
     )
-    if (!html.includes('<div id="root">') || html.includes(`${ROOT_PLACEHOLDER}`)) {
-      throw new Error(`prerender-business-pages: refused to write ${assigned.slug} without a single filled #root`)
-    }
-    // Guard: nothing after </div></body> leftovers. The root must close before the script tag.
-    const afterRoot = html.split('<div id="root">')[1] ?? ''
-    const rootCloseAt = afterRoot.lastIndexOf('</div>')
-    const leftover = afterRoot.slice(rootCloseAt + 6).trim()
-    if (leftover && !/^<\/body>\s*<\/html>\s*$/i.test(leftover)) {
-      throw new Error(`prerender-business-pages: leftover markup after #root for ${assigned.slug}`)
-    }
+    assertFilledRoot(html, assigned.slug)
     const outDir = join(root, 'dist', 'restaurants', assigned.slug)
     mkdirSync(outDir, { recursive: true })
     writeFileSync(join(outDir, 'index.html'), html)
     const updated = typeof listing.updated_at === 'string' ? listing.updated_at.slice(0, 10) : ''
     sitemapPages.push({ url: assigned.url, lastmod: /^\d{4}-\d{2}-\d{2}$/.test(updated) ? updated : undefined })
+    indexItems.push({ listing, assigned, imageUrl })
     console.log(`prerender-business-pages: wrote /restaurants/${assigned.slug}/ (${listing.businessName})`)
   }
+
+  const assignedById = new Map(indexItems.map((item) => [item.listing.businessId, item.assigned]))
+  const indexBody = renderToStaticMarkup(
+    React.createElement(indexView.RestaurantsIndexSeoView, { items: indexItems }),
+  )
+  if (indexBody.includes(ROOT_PLACEHOLDER)) {
+    throw new Error('prerender-business-pages: restaurants index body contains the root placeholder')
+  }
+  const indexHtml = injectHead(
+    stripSeo(shell),
+    seo.buildRestaurantsIndexHead(
+      indexItems.map((item) => item.listing),
+      assignedById,
+      landing.LANDING_OG_IMAGE_URL,
+    ),
+  ).replace(ROOT_PLACEHOLDER, `<div id="root">${indexBody}</div>`)
+  assertFilledRoot(indexHtml, '/restaurants')
+  mkdirSync(join(root, 'dist', 'restaurants'), { recursive: true })
+  writeFileSync(join(root, 'dist', 'restaurants', 'index.html'), indexHtml)
+  console.log(`prerender-business-pages: wrote /restaurants/ (${indexItems.length} businesses)`)
 
   writeFileSync(distSitemap, buildSitemap(app.PUBLIC_APP_URL, sitemapPages))
   console.log(

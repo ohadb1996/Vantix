@@ -37,6 +37,10 @@ export function BusinessMenuSeoView({
         <a href="/" className="text-vantix-cyan hover:underline">
           {APP_DISPLAY_NAME}
         </a>
+        {' · '}
+        <a href="/restaurants" className="text-vantix-cyan hover:underline">
+          מסעדות
+        </a>
         {city ? <span> · {city}</span> : null}
       </p>
       <div className="mt-6 flex items-center gap-4">
