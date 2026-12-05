@@ -74,9 +74,8 @@ function getCryptoFeeQuoteUrl(): string {
 /** עמלת העברה קבועה בתשלום קריפטו (מוצגת ללקוח; החיוב בפועל בשרת) */
 export const CRYPTO_TRANSFER_FEE_USDT = 1
 
-/** מטבעות מותרים לתשלום קריפטו */
+/** מטבעות מותרים לתשלום קריפטו — USDT (TRC20) בלבד (החלטת בעלים; תואם partners shared/vantixCrypto.ts) */
 export const CRYPTO_PAY_CURRENCY_OPTIONS = [
-  { id: 'btc' as const, label: 'Bitcoin (BTC)' },
   { id: 'usdttrc20' as const, label: 'USDT (TRC20)' },
 ] as const
 

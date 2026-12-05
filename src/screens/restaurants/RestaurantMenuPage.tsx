@@ -535,7 +535,7 @@ export const RestaurantMenuPage = () => {
       setPaymentHighlight(true)
       focus = 'payment'
     } else if (selectedPaymentType === 'crypto' && !selectedCryptoCurrency) {
-      err.payment = 'נא לבחור מטבע קריפטו (Bitcoin או USDT)'
+      err.payment = 'נא לבחור מטבע קריפטו (USDT)'
       setPaymentHighlight(true)
       focus = 'payment'
     } else if (isGuestCheckout && selectedPaymentType === 'credit') {
@@ -843,7 +843,7 @@ export const RestaurantMenuPage = () => {
 
       if (selectedPaymentType === 'crypto') {
         if (!selectedCryptoCurrency) {
-          throw new Error('נא לבחור מטבע קריפטו (Bitcoin או USDT)')
+          throw new Error('נא לבחור מטבע קריפטו (USDT)')
         }
         const { orderId } = await startCryptoCheckout(
           order,
