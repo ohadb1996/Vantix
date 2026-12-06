@@ -30,6 +30,11 @@ type RotatingVantixLogoProps = {
    * The original VANTIX wordmark underneath stays static.
    */
   staticWordmark?: boolean
+  /**
+   * Put the lockup on a white panel, like the partners asset `/assets/logo-white.jpeg`.
+   * The wordmark stays black (no dark:invert) so it does not vanish on the white ground.
+   */
+  whiteBackground?: boolean
   alt?: string
 }
 
@@ -40,15 +45,19 @@ export function RotatingVantixLogo({
   className = '',
   variant = 'hero',
   staticWordmark = false,
+  whiteBackground = false,
   alt,
 }: RotatingVantixLogoProps) {
   const logoImgClass = LOGO_SIZE_CLASS[variant]
   const label = alt ?? APP_DISPLAY_NAME
+  const panelClass = whiteBackground
+    ? 'rounded-2xl bg-white p-4 sm:p-5'
+    : 'bg-transparent'
 
   if (staticWordmark) {
     return (
       <div
-        className={`flex w-full flex-col items-center bg-transparent ${className}`}
+        className={`flex w-full flex-col items-center ${panelClass} ${className}`}
         style={{ perspective: '1000px' }}
         role="img"
         aria-label={label}
@@ -71,7 +80,11 @@ export function RotatingVantixLogo({
           src={LANDING_WORDMARK}
           alt=""
           aria-hidden="true"
-          className="mt-3 h-auto w-full bg-transparent object-contain sm:mt-4 dark:invert"
+          className={
+            whiteBackground
+              ? 'mt-3 h-auto w-full bg-transparent object-contain sm:mt-4'
+              : 'mt-3 h-auto w-full bg-transparent object-contain sm:mt-4 dark:invert'
+          }
           draggable={false}
         />
       </div>

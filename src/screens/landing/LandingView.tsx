@@ -152,6 +152,7 @@ export function LandingView({
               <div className="rounded-[2rem] border border-vantix-cyan/20 bg-vantix-surface-raised p-6 shadow-xl shadow-vantix-orange/20 dark:shadow-vantix">
                 <RotatingVantixLogo
                   staticWordmark
+                  whiteBackground
                   variant="hero"
                   alt="לוגו Vantix – משלוחי אוכל"
                   className="mx-auto w-full max-w-[18rem]"

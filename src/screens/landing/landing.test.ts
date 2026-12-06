@@ -45,6 +45,16 @@ describe('landing SEO content', () => {
     expect(ctaAt).toBeLessThan(h1At)
   })
 
+  it('puts the hero logo on a white panel and keeps the black wordmark (no dark invert)', () => {
+    const logoAt = html.indexOf('לוגו Vantix – משלוחי אוכל')
+    const logoStart = html.lastIndexOf('<div', logoAt)
+    const logoChunk = html.slice(logoStart, html.indexOf(CTA_GUEST_LABEL))
+    expect(logoChunk).toContain('bg-white')
+    expect(logoChunk).toContain('/assets/landing/vantix-v-mark.png')
+    expect(logoChunk).toContain('/assets/landing/vantix-wordmark.png')
+    expect(logoChunk).not.toContain('dark:invert')
+  })
+
   it('store badges are "coming soon" and not links while listings are not live', () => {
     expect(html).not.toContain('play.google.com')
     expect(html).not.toContain('apps.apple.com')
