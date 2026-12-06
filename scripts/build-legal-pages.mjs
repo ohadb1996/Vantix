@@ -107,7 +107,7 @@ function buildHtml(page, body) {
 <title>${page.title}</title>
 <meta name="description" content="${page.title} — אפליקציית Vantix להזמנת אוכל ומשלוחים">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="${SITE}${page.path}">
+<link rel="canonical" href="${SITE}${page.path}/">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <style>${css}</style>
 </head>

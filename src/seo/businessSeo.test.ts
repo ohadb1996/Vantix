@@ -66,11 +66,12 @@ describe('city and slug', () => {
 })
 
 describe('indexability', () => {
-  it('indexes only published listings that have a logo', () => {
+  it('indexes every published listing that has a name, with or without a logo', () => {
     expect(isSeoIndexableListing(komal)).toBe(true)
-    expect(isSeoIndexableListing(noLogo)).toBe(false)
+    expect(isSeoIndexableListing(noLogo)).toBe(true)
+    expect(isSeoIndexableListing({ ...komal, logoUrl: '  ' })).toBe(true)
     expect(isSeoIndexableListing({ ...komal, itemsCount: 0 })).toBe(false)
-    expect(isSeoIndexableListing({ ...komal, logoUrl: '  ' })).toBe(false)
+    expect(isSeoIndexableListing({ ...komal, businessName: ' ' })).toBe(false)
   })
 })
 
@@ -90,9 +91,12 @@ describe('head and prerender body', () => {
   it('emits title, canonical, logo image, Restaurant JSON-LD, and no invented ratings or phone', () => {
     const assigned = assignMenuSlugs([komal])[0]
     const image = 'https://vantix.web.app/assets/business-logos/komal.webp'
-    const head = buildBusinessHead(komal, assigned, image)
+    const og = { url: 'https://vantix.web.app/assets/business-logos/komal-og.jpg', width: 1200, height: 630, type: 'image/jpeg' }
+    const head = buildBusinessHead(komal, assigned, image, og)
+    expect(head).toContain(`og:image" content="${og.url}"`)
+    expect(head).toContain('og:image:width" content="1200"')
+    expect(head).toContain('og:title" content="קומל פתח תקווה – תפריט משלוחים בפתח תקווה"')
     expect(head).toContain(`<link rel="canonical" href="${assigned.url}" />`)
-    expect(head).toContain(`og:image" content="${image}"`)
     expect(head).toContain('קומל פתח תקווה')
     expect(head).toContain('פתח תקווה')
     expect(businessPageDescription(komal).length).toBeLessThanOrEqual(170)
@@ -101,6 +105,7 @@ describe('head and prerender body', () => {
     expect(ld['@type']).toBe('Restaurant')
     expect(ld.logo).toBe(image)
     expect(ld.image).toBe(image)
+    expect(ld.description).toBe(businessPageDescription(komal))
     expect(ld.menu).toBe(assigned.url)
     expect(ld.url).toBe(assigned.url)
     expect(JSON.stringify(ld)).not.toMatch(/aggregateRating|ratingValue|reviewCount|telephone/)

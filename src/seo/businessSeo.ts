@@ -1,7 +1,8 @@
 /**
  * SEO לדפי התפריט הציבוריים (/restaurants/<slug>) ולרשימת העסקים (/restaurants).
  * דף גוגל = אותו נתיב תפריט שהלקוח רואה באפליקציה, לא דף שיווקי נפרד.
- * רק עסק שמפורסם ב-VantixListings ויש לו לוגו מקבל HTML סטטי ומקום במפת האתר.
+ * כל עסק שמפורסם ב-VantixListings ויש לו שם מקבל HTML סטטי ומקום במפת האתר.
+ * הלוגו של העסק הוא תמונת השיתוף; בלי לוגו חוזרים לתמונת ברירת המחדל של Vantix.
  */
 import { APP_DISPLAY_NAME, PUBLIC_APP_URL, ROUTES } from '../constants/app'
 import { KITCHEN_TYPE_OPTIONS, FOOD_TYPE_OPTIONS } from '../constants/businessFilters'
@@ -126,8 +127,8 @@ export function foodLabels(listing: ListingForSeo): string[] {
 export function isSeoIndexableListing(listing: ListingForSeo | null | undefined): boolean {
   if (!listing?.businessId) return false
   if (!isPublishedListingRecord(listing)) return false
-  const logo = listing.logoUrl?.trim()
-  return Boolean(logo)
+  // כל עסק מפורסם עם שם מקבל דף. בלי לוגו, תמונת השיתוף חוזרת לברירת המחדל של Vantix.
+  return Boolean(listing.businessName?.trim())
 }
 
 export function baseMenuSlug(listing: ListingForSeo): string {
@@ -204,11 +205,19 @@ export function businessPageTitle(listing: ListingForSeo): string {
   return `${listing.businessName} – תפריט משלוחים | ${APP_DISPLAY_NAME}`
 }
 
+/** כותרת לתצוגה מקדימה בשיתוף: שם העסק קודם, בלי תוספת מותג (og:site_name כבר מציג Vantix). */
+export function businessOgTitle(listing: ListingForSeo): string {
+  const city = cityFromAddress(listing.pickupAddress)
+  return city ? `${listing.businessName} – תפריט משלוחים ב${city}` : `${listing.businessName} – תפריט משלוחים`
+}
+
+export type OgImage = { url: string; width?: number; height?: number; type?: string }
+
 export function businessPageDescription(listing: ListingForSeo): string {
   const city = cityFromAddress(listing.pickupAddress)
   const cuisine = kitchenLabel(listing)
   const place = city ? ` ב${city}` : ''
-  const kind = cuisine ? ` ${cuisine}.` : '.'
+  const kind = cuisine ? ` ${cuisine}.` : ''
   const dishes = (listing.menuItemNames ?? []).filter(Boolean).slice(0, 4)
   const dishBit = dishes.length ? ` בתפריט: ${dishes.join(', ')}.` : ''
   const text = `הזמינו מ${listing.businessName}${place} דרך ${APP_DISPLAY_NAME}.${kind} עיינו בתפריט ובמחירים והזמינו משלוח עד הבית.${dishBit}`
@@ -253,9 +262,10 @@ export function buildRestaurantJsonLd(
     '@type': type,
     '@id': `${assigned.url}#business`,
     name: listing.businessName,
+    description: businessPageDescription(listing),
+    inLanguage: 'he',
     url: assigned.url,
     image: imageUrl,
-    logo: imageUrl,
     menu: assigned.url,
     parentOrganization: {
       '@type': 'Organization',
@@ -263,6 +273,8 @@ export function buildRestaurantJsonLd(
       url: `${PUBLIC_APP_URL}/`,
     },
   }
+  // לוגו רק כשלעסק יש לוגו משלו; בלי לוגו לא מציגים את אייקון Vantix כלוגו של העסק.
+  if (listing.logoUrl?.trim()) node.logo = imageUrl
   if (street || city) node.address = address
   if (typeof listing.pickup_lat === 'number' && typeof listing.pickup_lng === 'number') {
     node.geo = {
@@ -281,8 +293,10 @@ export function buildBusinessHead(
   listing: ListingForSeo,
   assigned: AssignedSlug,
   imageUrl: string,
+  og: OgImage = { url: imageUrl },
 ): string {
   const title = businessPageTitle(listing)
+  const ogTitle = businessOgTitle(listing)
   const description = businessPageDescription(listing)
   const jsonLd = JSON.stringify(buildRestaurantJsonLd(listing, assigned, imageUrl)).replace(/</g, '\\u003c')
   const esc = escapeHtmlAttr
@@ -295,14 +309,22 @@ export function buildBusinessHead(
     `<meta property="og:url" content="${esc(assigned.url)}" />`,
     `<meta property="og:site_name" content="${APP_DISPLAY_NAME}" />`,
     `<meta property="og:locale" content="he_IL" />`,
-    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:title" content="${esc(ogTitle)}" />`,
     `<meta property="og:description" content="${esc(description)}" />`,
-    `<meta property="og:image" content="${esc(imageUrl)}" />`,
+    `<meta property="og:image" content="${esc(og.url)}" />`,
+    `<meta property="og:image:secure_url" content="${esc(og.url)}" />`,
+    ...(og.type ? [`<meta property="og:image:type" content="${og.type}" />`] : []),
+    ...(og.width && og.height
+      ? [
+          `<meta property="og:image:width" content="${og.width}" />`,
+          `<meta property="og:image:height" content="${og.height}" />`,
+        ]
+      : []),
     `<meta property="og:image:alt" content="${esc(listing.businessName)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${esc(title)}" />`,
+    `<meta name="twitter:title" content="${esc(ogTitle)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
-    `<meta name="twitter:image" content="${esc(imageUrl)}" />`,
+    `<meta name="twitter:image" content="${esc(og.url)}" />`,
     `<script type="application/ld+json">${jsonLd}</script>`,
   ].join('\n    ')
 }
